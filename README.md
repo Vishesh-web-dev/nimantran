@@ -40,7 +40,7 @@ cp apps/server/.env.example apps/server/.env
 cp apps/invite/.env.example apps/invite/.env
 cp apps/admin/.env.example apps/admin/.env
 npm run db:migrate
-npm run db:seed                                 # five demo invitations, one per template
+npm run db:seed                                 # five demo invitations, one per template (-- --refresh updates them)
 npm run admin:create -- admin@nimantran.local shubh-vivah-2027 "Your name"
 npm run dev                                     # API :8788, guest site :5173, studio :5174
 ```

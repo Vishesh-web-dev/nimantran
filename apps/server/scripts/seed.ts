@@ -1,9 +1,10 @@
 /**
  * Seeds one published demo invitation per template, with a few guests, RSVPs
  * and wishes, so the admin has something real to look at. Safe to re-run:
- * existing demo slugs are skipped.
+ * existing demo slugs are skipped. With --refresh, their content is replaced
+ * with the current sample content instead (guests, RSVPs and wishes stay).
  */
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { THEME_LIST, demoContent, invitationTitle } from '@nimantran/shared';
 import { loadEnv } from '../src/env.js';
 import { createDatabase } from '../src/db/client.js';
@@ -17,6 +18,7 @@ if (!url) {
   process.exit(1);
 }
 const { db, pool } = createDatabase(url, 1);
+const refresh = process.argv.includes('--refresh');
 
 try {
   for (const theme of THEME_LIST) {
@@ -24,7 +26,21 @@ try {
     const slug = `demo-${theme.id}`;
     const [existing] = await db.select({ id: invitations.id }).from(invitations).where(eq(invitations.slug, slug));
     if (existing) {
-      console.log(`skip ${slug} (exists)`);
+      if (refresh) {
+        await db
+          .update(invitations)
+          .set({
+            draft: content,
+            draftVersion: sql`${invitations.draftVersion} + 1`,
+            published: content,
+            publishedVersion: sql`${invitations.publishedVersion} + 1`,
+            updatedAt: new Date(),
+          })
+          .where(eq(invitations.id, existing.id));
+        console.log(`refreshed ${slug}`);
+      } else {
+        console.log(`skip ${slug} (exists; --refresh replaces its content)`);
+      }
       continue;
     }
     const [inv] = await db

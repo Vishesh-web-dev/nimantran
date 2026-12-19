@@ -198,6 +198,7 @@
 .gl-name { display: block; font-size: var(--nfs); letter-spacing: -0.025em; -webkit-text-stroke: 0.045em var(--bg); paint-order: stroke fill; }
 .gl-name-2 { justify-self: end; margin-top: -0.04em; }
 .gl-amp { position: absolute; left: 4%; top: 50%; font-family: var(--font-display); font-size: calc(var(--nfs) * 0.6); line-height: 1; color: var(--accent); -webkit-text-stroke: 0.06em var(--bg); paint-order: stroke fill; }
+.gl-amp-word { font-family: var(--font-script); font-size: max(2.4rem, calc(var(--nfs) * 0.34)); white-space: nowrap; -webkit-text-stroke: 0.04em var(--bg); }
 .gl-names-general .gl-name { font-size: clamp(2.8rem, 12vw, 6rem); line-height: 0.95; }
 .gl-meta { margin-top: calc(var(--nfs) * 1.05); }
 .gl-tagline { font-size: var(--t-lead); font-style: italic; color: var(--ink-soft); }

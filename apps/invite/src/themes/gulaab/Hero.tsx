@@ -76,8 +76,9 @@ export function GulaabHero() {
           ) : (
             <h1 className="gl-names" aria-label={`${names[0]} ${joiner} ${names[1]}`}>
               <span className="gl-name gl-name-1">{names[0]}</span>
-              <span className="gl-amp" aria-hidden>
-                {joiner === 'weds' ? '&' : joiner}
+              {/* A glyph (&, +) gets the big ampersand treatment; a word (weds, sang) is set in script. */}
+              <span className={joiner.trim().length <= 2 ? 'gl-amp' : 'gl-amp gl-amp-word'} aria-hidden>
+                {joiner}
               </span>
               <span className="gl-name gl-name-2">{names[1]}</span>
             </h1>
