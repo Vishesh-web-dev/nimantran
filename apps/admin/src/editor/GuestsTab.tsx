@@ -252,7 +252,7 @@ export function GuestsTab() {
           <table className="w-full text-sm">
             <thead><tr className="border-b border-line bg-wash text-left text-xs text-muted">
               <th className="px-3 py-2.5 font-semibold">Guest</th><th className="hidden px-3 py-2.5 font-semibold md:table-cell">Side & group</th>
-              <th className="hidden px-3 py-2.5 font-semibold lg:table-cell">Events</th><th className="px-3 py-2.5 font-semibold">Status</th><th className="px-3 py-2.5 text-right font-semibold">Actions</th>
+              <th className="hidden px-3 py-2.5 font-semibold lg:table-cell">Events</th><th className="px-3 py-2.5 font-semibold max-sm:hidden">Status</th><th className="px-3 py-2.5 text-right font-semibold">Actions</th>
             </tr></thead>
             <tbody className="divide-y divide-line">
               {rows.map((g) => {
@@ -260,17 +260,17 @@ export function GuestsTab() {
                 const evText = g.eventIds === null ? 'All public' : g.eventIds.length === 0 ? 'None' : g.eventIds.length <= 2 ? g.eventIds.map((id) => names.get(id) ?? 'Event').join(', ') : `${g.eventIds.length} chosen`;
                 return (
                   <tr key={g.id}>
-                    <td className="px-3 py-3"><div className="font-semibold">{g.name}</div><div className="text-xs text-muted">{g.phone || 'No phone'} · up to {g.maxGuests}</div></td>
+                    <td className="px-3 py-3"><div className="font-semibold">{g.name}</div><div className="text-xs text-muted">{g.phone || 'No phone'} · up to {g.maxGuests}</div><div className="mt-1.5 sm:hidden"><Badge tone={st.tone}>{st.label}</Badge></div></td>
                     <td className="hidden px-3 py-3 text-muted md:table-cell"><span className="capitalize">{g.side}</span>{g.group ? ` · ${g.group}` : ''}</td>
                     <td className="hidden px-3 py-3 text-muted lg:table-cell">{evText}</td>
-                    <td className="px-3 py-3"><Badge tone={st.tone}>{st.label}</Badge></td>
+                    <td className="px-3 py-3 max-sm:hidden"><Badge tone={st.tone}>{st.label}</Badge></td>
                     <td className="px-3 py-3">
                       <div className="flex items-center justify-end gap-0.5">
                         <Button size="sm" variant="secondary" icon={<MessageCircle className="size-3.5" />} onClick={() => send(g)} className="mr-1">{g.sentAt ? 'Resend' : 'Send'}<span className="sr-only"> on WhatsApp to {g.name}</span></Button>
                         <IconButton label="Copy personal link" onClick={() => copyText(inviteUrl(SITE_URL, meta.slug, g.code), 'Personal link copied')}><Copy className="size-4" /></IconButton>
-                        <IconButton label="QR code" onClick={() => setQr(g)}><QrCode className="size-4" /></IconButton>
+                        <IconButton label="QR code" className="max-sm:hidden" onClick={() => setQr(g)}><QrCode className="size-4" /></IconButton>
                         <IconButton label="Edit" onClick={() => setEditing(g)}><Pencil className="size-4" /></IconButton>
-                        <IconButton label="New link" onClick={() => setRegen(g)}><RefreshCw className="size-4" /></IconButton>
+                        <IconButton label="New link" className="max-sm:hidden" onClick={() => setRegen(g)}><RefreshCw className="size-4" /></IconButton>
                         <IconButton label="Delete" className="hover:bg-danger-soft hover:text-danger" onClick={() => setDel(g)}><Trash2 className="size-4" /></IconButton>
                       </div>
                     </td>
