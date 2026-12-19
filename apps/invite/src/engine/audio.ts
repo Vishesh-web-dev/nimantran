@@ -44,7 +44,7 @@ class Music {
     const el = new Audio();
     el.src = src;
     el.loop = true;
-    el.preload = 'auto';
+    el.preload = 'metadata'; // stream on play; saves data for guests who never tap
     el.crossOrigin = 'anonymous';
     el.volume = 0;
     el.addEventListener('error', () => {
