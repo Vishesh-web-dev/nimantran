@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/manrope';
+
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+
+  --color-canvas: #f3f2ee;
+  --color-surface: #ffffff;
+  --color-ink: #1d1c1a;
+  --color-muted: #6d6a63;
+  --color-line: #e3e0d8;
+  --color-wash: #f8f7f3;
+  --color-accent: #e3920b;
+  --color-accent-soft: #fbefd4;
+  --color-accent-deep: #9a5b00;
+  --color-success: #2f7d4f;
+  --color-success-soft: #e3f2e9;
+  --color-danger: #b42318;
+  --color-danger-soft: #fbe8e6;
+
+  --radius-panel: 18px;
+  --radius-control: 10px;
+  --shadow-float: 0 18px 50px -12px rgb(29 28 26 / 0.28), 0 2px 8px rgb(29 28 26 / 0.08);
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { min-height: 100dvh; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-accent-deep); outline-offset: 2px; }
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 96, 'SOFT' 60, 'WONK' 0;
+  letter-spacing: -0.01em;
+}
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
