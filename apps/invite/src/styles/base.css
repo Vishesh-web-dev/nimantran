@@ -210,7 +210,11 @@ ul, ol { list-style: none; }
 
 /* ───────────── Info ───────────── */
 .info { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.4); overflow: hidden; }
-@media (min-width: 700px) { .info { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 700px) {
+  .info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last item spans the row, so no empty cell shows the grid's line colour. */
+  .info-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .info-item { display: flex; gap: 1rem; padding: clamp(1.3rem, 4vw, 1.9rem); background: var(--bg); }
 .sec[data-tone='b'] .info-item { background: var(--bg-2); }
 .info-icon { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, transparent); }

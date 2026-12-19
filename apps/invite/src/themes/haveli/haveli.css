@@ -183,9 +183,10 @@
 .hv-walk-about { margin-top: 0.8rem; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .hv-walk-ig { display: inline-block; margin-top: 0.6rem; }
 @media (min-width: 900px) {
-  .hv-walk-panel { width: 78vw; }
-  .hv-walk-intro { width: 60vw; }
-  .hv-walk-person { flex-direction: row; gap: clamp(2.5rem, 5vw, 5rem); text-align: left; justify-content: flex-start; padding-bottom: 20svh; }
+  /* Person panels stay full width so a neighbour's text never shows cut at the screen edge;
+     the narrower intro lets the groom's photo peek in as the cue to keep scrolling. */
+  .hv-walk-intro { width: 62vw; }
+  .hv-walk-person { flex-direction: row; gap: clamp(2.5rem, 5vw, 5rem); text-align: left; justify-content: center; padding-bottom: 20svh; }
   .hv-walk-frame { width: min(24vw, 44svh, 340px); margin: 0; flex: none; }
 }
 @media (max-height: 720px) and (max-width: 899px) {

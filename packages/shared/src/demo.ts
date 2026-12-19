@@ -48,13 +48,32 @@ const gallery = [
   { media: img(P.walkPath2, 'Down the garden path'), caption: '' },
 ];
 
-const commonInfo = (hashtag: string) => [
+const commonInfo = (
+  hashtag: string,
+  weather = 'Days around 27°C and cool evenings near 14°C. Bring a light shawl for the night functions.',
+) => [
   { icon: 'hashtag' as const, title: 'Share the love', text: `Post your photos with ${hashtag} so we can find every one of them.`, link: '' },
-  { icon: 'weather' as const, title: 'Weather', text: 'Days around 27°C and cool evenings near 14°C. Bring a light shawl for the night functions.', link: '' },
+  { icon: 'weather' as const, title: 'Weather', text: weather, link: '' },
   { icon: 'parking' as const, title: 'Parking', text: 'Valet parking is available at every venue.', link: '' },
   { icon: 'stay' as const, title: 'Stay', text: 'Rooms are held for outstation guests. Call us and we will book yours.', link: '' },
   { icon: 'staff' as const, title: 'Drivers & staff', text: 'Meals and rest rooms for drivers and staff are arranged at the venue.', link: '' },
 ];
+
+const families = (groom: [string, string[]], bride: [string, string[]]) => ({
+  title: 'Our families',
+  groom: { title: groom[0], members: groom[1].join('\n') },
+  bride: { title: bride[0], members: bride[1].join('\n') },
+});
+
+const STORY_START = [
+  { date: 'March 2019', title: 'A borrowed umbrella', text: 'A monsoon afternoon in Pune, one umbrella and two strangers going the same way.', image: null },
+  { date: 'December 2023', title: 'The long-distance years', text: 'Three cities, a thousand video calls and one very patient chai wallah.', image: null },
+];
+/** The demo couples share a love story; only where he asked changes with the city. */
+const story = (where: string) => ({
+  title: 'How it began',
+  items: [...STORY_START, { date: 'October 2026', title: 'The question', text: `${where} at sunset, he asked. She said yes before he finished.`, image: null }],
+});
 
 const base: InvitationContentInput = {
   kind: 'wedding',
@@ -185,14 +204,7 @@ const base: InvitationContentInput = {
     },
   ],
   venue: { eventId: 'ev_wedding', title: 'Finding your way', note: 'All functions are within 15 minutes of each other in Jodhpur.' },
-  story: {
-    title: 'How it began',
-    items: [
-      { date: 'March 2019', title: 'A borrowed umbrella', text: 'A monsoon afternoon in Pune, one umbrella and two strangers going the same way.', image: null },
-      { date: 'December 2023', title: 'The long-distance years', text: 'Three cities, a thousand video calls and one very patient chai wallah.', image: null },
-      { date: 'October 2026', title: 'The question', text: 'Under the Mehrangarh walls at sunset, he asked. She said yes before he finished.', image: null },
-    ],
-  },
+  story: story('Under the Mehrangarh walls'),
   gallery: { title: 'Moments we hold close', subtitle: 'A few frames from the road that led here', items: gallery },
   info: { title: 'Good to know', items: commonInfo('#AaravWedsDiya') },
   contacts: [
@@ -231,7 +243,15 @@ const perTheme: Record<ThemeId, Overrides> = {
       bride: { ...base.couple!.bride!, name: 'Meera', fullName: 'Meera Iyer', parents: 'Daughter of Mrs. Lakshmi & Mr. Ravi Iyer' },
     },
     hero: { ...base.hero!, image: img(P.lights, 'Kabir and Meera', 1400, 1800), tagline: 'invite you to a night under the stars' },
-    blessing: { ...base.blessing!, symbol: 'om', mantra: DEFAULT_MANTRAS.om ?? '' },
+    blessing: { ...base.blessing!, symbol: 'om', mantra: DEFAULT_MANTRAS.om ?? '', elders: 'Smt. Kamla & Late Shri Prakash Malhotra\nSmt. Saraswati & Shri R. Venkatraman' },
+    families: families(
+      ['The Malhotra family', ['Mrs. Anjali & Mr. Sameer Malhotra', 'Aditya & Kavya Malhotra', 'Mrs. Neelam & Mr. Rohit Khanna', 'And the entire Malhotra parivar']],
+      ['The Iyer family', ['Mrs. Lakshmi & Mr. Ravi Iyer', 'Varun Iyer', 'Mrs. Geetha & Mr. Suresh Raman', 'And the entire Iyer family']],
+    ),
+    contacts: [
+      { name: 'Aditya Malhotra', role: 'Groom’s brother', phone: '+91 98290 00011' },
+      { name: 'Varun Iyer', role: 'Bride’s brother', phone: '+91 98290 00012' },
+    ],
     invite: { hosts: 'The Malhotra & Iyer families', line: 'joyfully invite you to celebrate the wedding of', closing: 'Come for the vows, stay for the stars.' },
     footer: { message: 'See you under the stars', signoff: 'With love, Kabir & Meera', hashtag: '#KabirMeetsMeera' },
     info: { title: 'Good to know', items: commonInfo('#KabirMeetsMeera') },
@@ -260,8 +280,17 @@ const perTheme: Record<ThemeId, Overrides> = {
     ],
     venue: { eventId: 'ev_muhurtham', title: 'Finding your way', note: 'The temple is a short walk from Mylapore station.' },
     countdown: { title: 'Days to the muhurtham', eventId: 'ev_muhurtham' },
+    families: families(
+      ['The Raghavan family', ['Smt. Padma & Shri V. Raghavan', 'Prakash Raghavan', 'Smt. Uma & Shri S. Krishnan', 'And the entire Raghavan family']],
+      ['The Subramaniam family', ['Smt. Gayathri & Shri K. Subramaniam', 'Divya & Arjun Subramaniam', 'Smt. Meenakshi & Shri R. Sundaram', 'And the entire Subramaniam family']],
+    ),
+    contacts: [
+      { name: 'Arjun Subramaniam', role: 'Bride’s brother', phone: '+91 98400 00021' },
+      { name: 'Prakash Raghavan', role: 'Groom’s brother', phone: '+91 98400 00022' },
+    ],
+    story: story('On Marina Beach'),
     footer: { message: 'We look forward to your gracious presence', signoff: 'With best compliments, the Subramaniam & Raghavan families', hashtag: '#AnanyaKarthikKalyanam' },
-    info: { title: 'Good to know', items: commonInfo('#AnanyaKarthikKalyanam') },
+    info: { title: 'Good to know', items: commonInfo('#AnanyaKarthikKalyanam', 'Days around 30°C and warm evenings. Cottons and light silks are perfect.') },
     branding: { logo: null, monogram: 'A & K' },
     music: { enabled: true, preset: 'flute', custom: null, title: '' },
   },
@@ -282,8 +311,17 @@ const perTheme: Record<ThemeId, Overrides> = {
     ],
     venue: { eventId: 'ev_nikah', title: 'Finding your way', note: '' },
     countdown: { title: 'Until the nikah', eventId: 'ev_nikah' },
+    families: families(
+      ['The Qureshi family', ['Mrs. Farah & Mr. Imran Qureshi', 'Ayaan & Sana Qureshi', 'Mrs. Rukhsana & Mr. Salim Ahmed', 'And the entire Qureshi khandaan']],
+      ['The Siddiqui family', ['Mrs. Nasreen & Mr. Arif Siddiqui', 'Faiz Siddiqui', 'Mrs. Shabnam & Mr. Nadeem Khan', 'And the entire Siddiqui khandaan']],
+    ),
+    contacts: [
+      { name: 'Ayaan Qureshi', role: 'Groom’s brother', phone: '+91 98110 00031' },
+      { name: 'Faiz Siddiqui', role: 'Bride’s brother', phone: '+91 98110 00032' },
+    ],
+    story: story('Under the arches of Humayun’s Tomb'),
     footer: { message: 'We await your presence and your duas', signoff: 'With love, the Qureshi & Siddiqui families', hashtag: '#ZayanInayaForever' },
-    info: { title: 'Good to know', items: commonInfo('#ZayanInayaForever') },
+    info: { title: 'Good to know', items: commonInfo('#ZayanInayaForever', 'Days around 26°C and pleasant evenings near 15°C. A light shawl helps after sunset.') },
     branding: { logo: null, monogram: 'Z & I' },
     music: { enabled: true, preset: 'sitar', custom: null, title: '' },
   },
@@ -304,8 +342,17 @@ const perTheme: Record<ThemeId, Overrides> = {
     ],
     venue: { eventId: 'ev_church', title: 'Finding your way', note: '' },
     countdown: { title: 'Until we say I do', eventId: 'ev_church' },
+    families: families(
+      ['The D’Souza family', ['Mrs. Maria & Mr. Anthony D’Souza', 'Ryan D’Souza', 'Mrs. Gloria & Mr. Peter Rodrigues', 'And all our D’Souza cousins']],
+      ['The Fernandes family', ['Mrs. Rita & Mr. Joseph Fernandes', 'Tanya & Neil Fernandes', 'Mrs. Anita & Mr. Francis Pereira', 'And all our Fernandes cousins']],
+    ),
+    contacts: [
+      { name: 'Tanya Fernandes', role: 'Bride’s sister', phone: '+91 98220 00041' },
+      { name: 'Ryan D’Souza', role: 'Groom’s brother', phone: '+91 98220 00042' },
+    ],
+    story: story('On Miramar Beach'),
     footer: { message: 'We can’t wait to celebrate with you', signoff: 'Love, Anika & Rohan', hashtag: '#RoAndAni' },
-    info: { title: 'Good to know', items: commonInfo('#RoAndAni') },
+    info: { title: 'Good to know', items: commonInfo('#RoAndAni', 'Days around 31°C with a sea breeze in the evening. Linen and pastels are ideal.') },
     branding: { logo: null, monogram: 'A & R' },
     music: { enabled: true, preset: 'piano', custom: null, title: '' },
   },
