@@ -1,0 +1,31 @@
+# Local development database.
+#
+#   npm run db:up        (docker compose up -d --wait)
+#   npm run db:migrate
+#   npm run db:seed
+#
+# Production uses Neon Postgres with the same schema and migrations — only
+# DATABASE_URL differs. The init script also creates `nimantran_test`.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: nimantran-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nimantran
+      POSTGRES_PASSWORD: nimantran
+      POSTGRES_DB: nimantran
+    ports:
+      # Host 5435 so it never collides with sliver (5434) or system-design-academy (5433).
+      - '5435:5432'
+    volumes:
+      - nimantran-postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nimantran -d nimantran']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  nimantran-postgres-data:

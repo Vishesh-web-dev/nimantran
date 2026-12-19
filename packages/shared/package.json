@@ -1,0 +1,22 @@
+{
+  "name": "@nimantran/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Invitation content model (zod), theme catalogue, API types and demo content shared by server, invite site and admin.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}

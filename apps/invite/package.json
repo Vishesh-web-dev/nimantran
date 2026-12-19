@@ -1,0 +1,44 @@
+{
+  "name": "@nimantran/invite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Guest-facing invitation site: five animated templates, RSVP, wishes, music.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/aref-ruqaa": "^5.3.1",
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/gloock": "^5.3.1",
+    "@fontsource/hind-madurai": "^5.3.1",
+    "@fontsource/instrument-sans": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
+    "@fontsource/noto-sans-gurmukhi": "^5.3.1",
+    "@fontsource/noto-serif-tamil": "^5.3.1",
+    "@fontsource/pinyon-script": "^5.3.1",
+    "@fontsource/rozha-one": "^5.3.1",
+    "@fontsource/spectral": "^5.3.1",
+    "@fontsource/tiro-devanagari-sanskrit": "^5.3.1",
+    "@fontsource/yatra-one": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "@nimantran/shared": "*",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.4"
+  }
+}

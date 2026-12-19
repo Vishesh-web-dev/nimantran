@@ -1,0 +1,32 @@
+{
+  "name": "nimantran",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nimantran — animated wedding invitation websites with an admin studio, RSVPs and guest-wise invite links.",
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/invite",
+    "apps/admin"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,invite,admin -c blue,magenta,green \"npm run dev -w @nimantran/server\" \"npm run dev -w @nimantran/invite\" \"npm run dev -w @nimantran/admin\"",
+    "build": "node scripts/build-web.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:up": "docker compose up -d --wait",
+    "db:generate": "npm run db:generate -w @nimantran/server",
+    "db:migrate": "npm run db:migrate -w @nimantran/server",
+    "db:seed": "npm run db:seed -w @nimantran/server",
+    "admin:create": "npm run admin:create -w @nimantran/server --",
+    "deploy:backend": "npx -y neon@latest deploy --no-env-pull"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.18.1",
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
