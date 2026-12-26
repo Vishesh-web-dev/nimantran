@@ -63,9 +63,10 @@ function Chart({ data }: { data: Array<{ day: string; views: number; rsvps: numb
 export function OverviewTab() {
   const { meta, draft } = useEditor();
   const q = useQuery({ queryKey: ['stats', meta.id], queryFn: () => api.stats(meta.id), staleTime: 0 });
-  const [template] = useMessageTemplate(meta.id);
+  const lang = draft.i18n.defaultLang;
+  const [template] = useMessageTemplate(meta.id, lang);
   const link = inviteUrl(SITE_URL, meta.slug);
-  const message = useMemo(() => whatsappMessage(draft, { guestName: 'everyone', link, template }), [draft, link, template]);
+  const message = useMemo(() => whatsappMessage(draft, { guestName: lang === 'gu' ? 'સૌ સ્વજનો' : 'everyone', link, template, lang }), [draft, link, template, lang]);
   const s = q.data;
   return (
     <>

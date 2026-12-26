@@ -24,9 +24,10 @@ export function NoorFrame({ children, shape = 'arch', className = '', reveal }: 
     );
   }
   return (
-    <div className={`nr-frame ${className}`} data-reveal={reveal ? 'clip-arch' : undefined}>
+    <div className={`nr-frame ${className}`} data-reveal={reveal ? 'frame' : undefined}>
       <div
         className="nr-frame-img"
+        data-frame-clip="up"
         style={{
           left: pct(B + PAD, VW),
           top: pct(B + PAD, VH),
@@ -39,10 +40,12 @@ export function NoorFrame({ children, shape = 'arch', className = '', reveal }: 
         {children}
       </div>
       <svg className="nr-frame-line" viewBox={`0 0 ${VW} ${VH}`} aria-hidden focusable="false">
-        <path d={`${OUTER}${INNER}`} fill="url(#nr-band-pat)" fillRule="evenodd" />
-        <path d={OUTER} fill="none" stroke="#f0d59a" strokeWidth="1.3" />
-        <path d={INNER} fill="none" stroke="#f0d59a" strokeWidth="1.3" />
-        <path d={RULE} fill="none" stroke="#b8924a" strokeWidth=".9" opacity=".8" />
+        <path d={`${OUTER}${INNER}`} fill="url(#nr-band-pat)" fillRule="evenodd" data-frame-fade />
+        <g data-frame-draw>
+          <path d={OUTER} fill="none" stroke="#f0d59a" strokeWidth="1.3" />
+          <path d={INNER} fill="none" stroke="#f0d59a" strokeWidth="1.3" />
+          <path d={RULE} fill="none" stroke="#b8924a" strokeWidth=".9" opacity=".8" />
+        </g>
       </svg>
     </div>
   );

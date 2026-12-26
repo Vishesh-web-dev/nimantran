@@ -5,6 +5,7 @@ import { choreograph } from '../engine/choreography';
 import { ScrollTrigger, useGSAP } from '../engine/gsap';
 import { SmoothScroll, useScroll } from '../engine/SmoothScroll';
 import { DEFAULT_SECTIONS } from '../sections';
+import { loadGujaratiFonts } from '../i18n/fonts';
 import { accentVars, buildExperience, musicSource, type BuildInput } from './build';
 import { ExperienceProvider, ThemeProvider, type ThemeModule } from './context';
 import { MusicButton } from './MusicButton';
@@ -24,11 +25,18 @@ export function Experience({ input, theme, skipIntro = false, scrollTo = null }:
   const { content, mode } = input;
 
   const data = useMemo(() => buildExperience({ ...input, opened: revealed }), [input, revealed]);
+  const { lang } = data;
+
+  // Language on <html> drives line breaking, hyphenation and the Gujarati type rules.
+  useEffect(() => {
+    document.documentElement.lang = lang === 'gu' ? 'gu' : 'en';
+    if (lang === 'gu') loadGujaratiFonts();
+  }, [lang]);
 
   // Music source follows the content; playback starts from the intro's tap.
   useEffect(() => {
-    music.load(musicSource(content), content.music.title || defaultTrackTitle(content.music.preset));
-  }, [content.music.enabled, content.music.custom?.url, content.music.preset, content.music.title]);
+    music.load(musicSource(content), content.music.title || data.t(defaultTrackTitle(content.music.preset)));
+  }, [content.music.enabled, content.music.custom?.url, content.music.preset, content.music.title, lang]);
   useEffect(() => () => music.stop(true), []);
 
   // Browser chrome + title on real pages.
@@ -36,9 +44,10 @@ export function Experience({ input, theme, skipIntro = false, scrollTo = null }:
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.themeColor);
     if (mode !== 'preview') {
       const [a, b] = data.names;
-      document.title = content.seo.title || (content.kind === 'general' && content.title ? content.title : `${a} & ${b} · Wedding invitation`);
+      const c = data.content;
+      document.title = c.seo.title || (c.kind === 'general' && c.title ? c.title : `${a} & ${b} · ${data.t('Wedding invitation')}`);
     }
-  }, [theme.themeColor, mode, content.seo.title, content.kind, content.title, data.names]);
+  }, [theme.themeColor, mode, data]);
 
   const onBegin = useCallback(() => {
     unlockAudio();
@@ -55,9 +64,9 @@ export function Experience({ input, theme, skipIntro = false, scrollTo = null }:
   useGSAP(
     () => {
       if (!rootRef.current) return;
-      choreograph(rootRef.current, { split: mode !== 'preview' });
+      choreograph(rootRef.current, { split: mode !== 'preview', lang });
     },
-    { scope: rootRef, dependencies: [theme.id] },
+    { scope: rootRef, dependencies: [theme.id, lang] },
   );
 
   // Content edits in the preview change heights: re-measure the triggers.
@@ -88,7 +97,7 @@ export function Experience({ input, theme, skipIntro = false, scrollTo = null }:
             </main>
             <ParticleLayer preset={theme.particles} intensity={theme.particleIntensity} active />
             <MusicButton visible={introGone} />
-            {mode === 'preview' && <div className="preview-badge">Preview · changes save automatically</div>}
+            {mode === 'preview' && <div className="preview-badge" lang="en">Preview · changes save automatically</div>}
             <ScrollToSection target={scrollTo} ready={introGone} />
           </div>
           {!introGone && <Intro onBegin={onBegin} onReveal={onReveal} onDone={onDone} />}

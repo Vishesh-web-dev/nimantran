@@ -22,24 +22,24 @@ export function useCountdown(target: number | null) {
 }
 
 export function Countdown({ tone }: SectionProps) {
-  const { content, main } = useExperience();
+  const { t, lang, content, main } = useExperience();
   const target = main ? eventStartMs(main) : null;
   const left = useCountdown(target);
   if (!main) return null;
   const cells: Array<[number, string]> = left
     ? [
-        [left.days, left.days === 1 ? 'day' : 'days'],
-        [left.hours, left.hours === 1 ? 'hour' : 'hours'],
-        [left.minutes, 'minutes'],
-        [left.seconds, 'seconds'],
+        [left.days, left.days === 1 ? t('day') : t('days')],
+        [left.hours, left.hours === 1 ? t('hour') : t('hours')],
+        [left.minutes, t('minutes')],
+        [left.seconds, t('seconds')],
       ]
     : [];
   return (
     <Section id="countdown" tone={tone} className="cd">
-      <SectionHead title={content.countdown.title || DEFAULT_TITLES.countdown} />
+      <SectionHead title={content.countdown.title || t(DEFAULT_TITLES.countdown)} />
       <p className="cd-date" data-reveal="fade">
-        {main.name} · {formatLongDate(main.date)}
-        {main.startTime ? `, ${formatTime(main.startTime)}` : ''}
+        {main.name} · {formatLongDate(main.date, lang)}
+        {main.startTime ? `, ${formatTime(main.startTime, lang)}` : ''}
       </p>
       {left && !left.done ? (
         <div className="cd-grid" data-stagger="0.1" role="timer" aria-live="off">
@@ -51,7 +51,7 @@ export function Countdown({ tone }: SectionProps) {
           ))}
         </div>
       ) : (
-        <p className="cd-done">The celebrations have begun.</p>
+        <p className="cd-done">{t('The celebrations have begun.')}</p>
       )}
       {left && !left.done && (
         <div className="cd-actions btn-row center" data-reveal="fade">

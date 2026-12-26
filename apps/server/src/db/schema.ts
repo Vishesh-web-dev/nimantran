@@ -11,6 +11,14 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import type { Lang } from '@nimantran/shared';
+
+export interface GuestLocal {
+  name?: string;
+  nameSrc?: string;
+  message?: string;
+  messageSrc?: string;
+}
 
 const now = (name: 'created_at' | 'updated_at' = 'created_at') => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -74,6 +82,14 @@ export const guests = pgTable(
     eventIds: jsonb('event_ids').$type<string[] | null>(),
     personalMessage: text('personal_message').notNull().default(''),
     notes: text().notNull().default(''),
+    /** Language the personal link opens in. */
+    lang: text().$type<Lang>().notNull().default('en'),
+    /**
+     * Gujarati name and message. `*Src` is the English an automatic
+     * translation was made from (absent when written by hand), so an edited
+     * English name gets a fresh translation.
+     */
+    local: jsonb().$type<GuestLocal>().notNull().default({}),
     sentAt: timestamp('sent_at', { withTimezone: true }),
     firstOpenedAt: timestamp('first_opened_at', { withTimezone: true }),
     lastOpenedAt: timestamp('last_opened_at', { withTimezone: true }),

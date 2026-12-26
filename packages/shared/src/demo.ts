@@ -1,5 +1,7 @@
 import { normalizeContent, type InvitationContent, type InvitationContentInput, type ThemeId } from './content.js';
 import { DEFAULT_MANTRAS, THEMES } from './themes.js';
+import { DEMO_GU } from './demo-gu.js';
+import { translatableFields } from './i18n.js';
 
 /**
  * Demo content for every template. Photos are free Unsplash placeholders:
@@ -363,6 +365,13 @@ export function demoContent(theme: ThemeId): InvitationContent {
   if (!content.blessing.mantra && THEMES[theme].defaultSymbol !== 'none' && content.blessing.symbol !== 'none') {
     content.blessing.mantra = DEFAULT_MANTRAS[content.blessing.symbol] ?? '';
   }
+  // Ready-made Gujarati so the samples can be shown in both languages.
+  const gu: InvitationContent['i18n']['gu'] = {};
+  for (const f of translatableFields(content)) {
+    const text = DEMO_GU[f.text.trim()];
+    if (text) gu[f.text.trim()] = { text };
+  }
+  content.i18n = { defaultLang: 'en', gu };
   return content;
 }
 

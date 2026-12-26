@@ -62,6 +62,7 @@ export const TAB_SECTION: Record<string, SectionKey | null> = {
   details: 'info',
   music: null,
   sections: null,
+  language: null,
   guests: null,
   rsvps: 'rsvp',
   wishes: 'wishes',

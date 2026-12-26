@@ -3,10 +3,67 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import { guestInputSchema, type Guest, type Rsvp } from '@nimantran/shared';
 import type { z } from 'zod';
 import type { Db } from '../db/client.js';
-import { guests, invitations, rsvps, type GuestRow, type RsvpRow } from '../db/schema.js';
+import { guests, invitations, rsvps, type GuestLocal, type GuestRow, type RsvpRow } from '../db/schema.js';
 import { AppError, PG_UNIQUE_VIOLATION, pgCode } from '../http/errors.js';
+import { translateTexts } from './translate.js';
 
 type GuestInput = z.output<typeof guestInputSchema>;
+type GuestFields = Omit<GuestInput, 'nameLocal' | 'messageLocal'>;
+
+/* ── Gujarati name and message ─────────────────────────────────────────────
+   Typed by hand → kept as written. Left empty → translated from the English,
+   and translated again whenever that English changes. */
+
+type LocalJob = { local: GuestLocal; needs: Array<{ key: 'name' | 'message'; text: string }> };
+
+function planLocal(prev: GuestLocal, g: Pick<GuestInput, 'lang' | 'name' | 'personalMessage' | 'nameLocal' | 'messageLocal'>): LocalJob {
+  const local: GuestLocal = { ...prev };
+  const needs: LocalJob['needs'] = [];
+  const field = (key: 'name' | 'message', english: string, written: string | undefined) => {
+    const srcKey = key === 'name' ? 'nameSrc' : 'messageSrc';
+    if (written) {
+      local[key] = written;
+      delete local[srcKey];
+      return;
+    }
+    if (written === '') {
+      delete local[key];
+      delete local[srcKey];
+    }
+    const handWritten = Boolean(local[key]) && local[srcKey] === undefined;
+    if (handWritten) return;
+    if (!english.trim() || !/[A-Za-z]/.test(english)) {
+      delete local[key];
+      delete local[srcKey];
+      return;
+    }
+    if (g.lang === 'gu' && local[srcKey] !== english) needs.push({ key, text: english });
+  };
+  field('name', g.name, g.nameLocal);
+  field('message', g.personalMessage, g.messageLocal);
+  return { local, needs };
+}
+
+/** Runs the translations for many guests in one go. A failure leaves the English in place. */
+async function fillLocals(jobs: LocalJob[]): Promise<void> {
+  const flat = jobs.flatMap((j) => j.needs.map((n) => ({ job: j, ...n })));
+  if (!flat.length) return;
+  try {
+    const out = await translateTexts(flat.map((f) => f.text));
+    flat.forEach((f, i) => {
+      if (!out[i]) return;
+      f.job.local[f.key] = out[i];
+      f.job.local[f.key === 'name' ? 'nameSrc' : 'messageSrc'] = f.text;
+    });
+  } catch (err) {
+    console.warn('[guests] translation skipped:', err instanceof Error ? err.message : err);
+  }
+}
+
+function fieldsOf(input: GuestInput): GuestFields {
+  const { nameLocal: _n, messageLocal: _m, ...rest } = input;
+  return rest;
+}
 
 /** Unambiguous alphabet (no 0/o/1/l/i) so codes survive being read aloud. */
 const ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
@@ -32,6 +89,9 @@ function toGuest(row: GuestRow, rsvp?: Pick<RsvpRow, 'attending' | 'guestCount' 
     eventIds: row.eventIds ?? null,
     personalMessage: row.personalMessage,
     notes: row.notes,
+    lang: row.lang,
+    nameLocal: row.local?.name ?? '',
+    messageLocal: row.local?.message ?? '',
     sentAt: iso(row.sentAt),
     firstOpenedAt: iso(row.firstOpenedAt),
     lastOpenedAt: iso(row.lastOpenedAt),
@@ -57,12 +117,12 @@ export async function listGuests(db: Db, invitationId: string): Promise<Guest[]>
   return rows.map((r) => toGuest(r.guest, r.rsvp?.attending ? r.rsvp : null));
 }
 
-async function insertWithCode(db: Db, invitationId: string, input: GuestInput): Promise<GuestRow> {
+async function insertWithCode(db: Db, invitationId: string, input: GuestFields, local: GuestLocal): Promise<GuestRow> {
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const [row] = await db
         .insert(guests)
-        .values({ ...input, invitationId, code: newGuestCode() })
+        .values({ ...input, local, invitationId, code: newGuestCode() })
         .returning();
       return row!;
     } catch (err) {
@@ -74,20 +134,35 @@ async function insertWithCode(db: Db, invitationId: string, input: GuestInput): 
 
 export async function createGuest(db: Db, invitationId: string, input: GuestInput): Promise<Guest> {
   await assertInvitation(db, invitationId);
-  return toGuest(await insertWithCode(db, invitationId, input));
+  const job = planLocal({}, input);
+  await fillLocals([job]);
+  return toGuest(await insertWithCode(db, invitationId, fieldsOf(input), job.local));
 }
 
 export async function importGuests(db: Db, invitationId: string, list: GuestInput[]): Promise<Guest[]> {
   await assertInvitation(db, invitationId);
+  const jobs = list.map((input) => planLocal({}, input));
+  await fillLocals(jobs);
   const created: Guest[] = [];
-  for (const input of list) created.push(toGuest(await insertWithCode(db, invitationId, input)));
+  for (const [i, input] of list.entries()) created.push(toGuest(await insertWithCode(db, invitationId, fieldsOf(input), jobs[i]!.local)));
   return created;
 }
 
 export async function updateGuest(db: Db, guestId: string, input: Partial<GuestInput>): Promise<Guest> {
+  const [current] = await db.select().from(guests).where(eq(guests.id, guestId)).limit(1);
+  if (!current) throw new AppError('NOT_FOUND', 'That guest no longer exists.');
+  const job = planLocal(current.local ?? {}, {
+    lang: input.lang ?? current.lang,
+    name: input.name ?? current.name,
+    personalMessage: input.personalMessage ?? current.personalMessage,
+    nameLocal: input.nameLocal,
+    messageLocal: input.messageLocal,
+  });
+  await fillLocals([job]);
+  const { nameLocal: _n, messageLocal: _m, ...fields } = input;
   const [row] = await db
     .update(guests)
-    .set({ ...input, updatedAt: new Date() })
+    .set({ ...fields, local: job.local, updatedAt: new Date() })
     .where(eq(guests.id, guestId))
     .returning();
   if (!row) throw new AppError('NOT_FOUND', 'That guest no longer exists.');

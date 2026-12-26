@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import {
   ArrowLeft, Check, CircleAlert, Copy, Eye, ExternalLink, Gift, Images, LayoutDashboard, ListOrdered,
-  Loader2, Music2, Palette, Rocket, Settings as SettingsIcon, Heart, CalendarHeart, ClipboardCheck, MessageSquareHeart, Users,
+  Loader2, Music2, Palette, Rocket, Settings as SettingsIcon, Heart, CalendarHeart, ClipboardCheck, MessageSquareHeart, Users, Languages,
 } from 'lucide-react';
 import { inviteUrl } from '@nimantran/shared';
 import { api, errorMessage } from '../lib/api';
@@ -17,6 +17,7 @@ import { Button } from '../components/ui/Button';
 import { Drawer } from '../components/ui/Dialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { EditorProvider, useEditor } from './EditorContext';
+import { LanguageTab } from './LanguageTab';
 import { OverviewTab } from './OverviewTab';
 import { TemplateTab } from './TemplateTab';
 import { NamesTab } from './NamesTab';
@@ -40,6 +41,7 @@ const TABS: TabDef[] = [
   { id: 'details', label: 'Details', icon: Gift, preview: true, Comp: DetailsTab },
   { id: 'music', label: 'Music & branding', icon: Music2, preview: true, Comp: MusicTab },
   { id: 'sections', label: 'Sections', icon: ListOrdered, preview: true, Comp: SectionsTab },
+  { id: 'language', label: 'Language', icon: Languages, preview: true, Comp: LanguageTab },
   { id: 'guests', label: 'Guests', icon: Users, preview: false, Comp: GuestsTab },
   { id: 'rsvps', label: 'RSVPs', icon: ClipboardCheck, preview: false, Comp: RsvpsTab },
   { id: 'wishes', label: 'Wishes', icon: MessageSquareHeart, preview: false, Comp: WishesTab },

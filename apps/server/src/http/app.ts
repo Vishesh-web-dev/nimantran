@@ -15,8 +15,10 @@ import {
   presignMediaSchema,
   rsvpSubmitSchema,
   saveDraftSchema,
+  translateRequestSchema,
   updateInvitationSchema,
   wishSubmitSchema,
+  type TranslateResponse,
   type ApiErrorBody,
   type LoginResponse,
 } from '@nimantran/shared';
@@ -36,6 +38,7 @@ import {
   regenerateCode,
   updateGuest,
 } from '../services/guests.js';
+import { translateTexts } from '../services/translate.js';
 import {
   createInvitation,
   deleteInvitation,
@@ -267,6 +270,13 @@ export function createApp({ db, config, storage }: AppDeps) {
     c.json(await duplicateInvitation(db, uuidParam(c, 'id'), c.get('admin').id), 201),
   );
   admin.get('/invitations/:id/stats', async (c) => c.json(await getStats(db, uuidParam(c, 'id'))));
+
+  /* ── Admin: translation ───────────────────────────────────────────────── */
+
+  admin.post('/translate', async (c) => {
+    const { texts } = await parseBody(c, translateRequestSchema);
+    return c.json({ texts: await translateTexts(texts) } satisfies TranslateResponse);
+  });
 
   /* ── Admin: guests ────────────────────────────────────────────────────── */
 

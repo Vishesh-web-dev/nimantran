@@ -7,7 +7,7 @@ import { DEFAULT_TITLES, Section, SectionHead } from '../../sections/kit';
 
 /** Photos as polaroids pegged to a string of fairy lights. Swipe sideways; tap to enlarge. */
 export function HaveliPolaroids({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const items = content.gallery.items;
   const box = useLightbox(items);
   const strip = useRef<HTMLDivElement>(null);
@@ -15,7 +15,7 @@ export function HaveliPolaroids({ tone }: SectionProps) {
 
   return (
     <Section id="gallery" tone={tone} className="hv-moments">
-      <SectionHead title={content.gallery.title || DEFAULT_TITLES.gallery} sub={content.gallery.subtitle} />
+      <SectionHead title={content.gallery.title || t(DEFAULT_TITLES.gallery)} sub={content.gallery.subtitle} />
       <div className="hv-strip" ref={strip} data-lenis-prevent-wheel>
         <ul className="hv-pols">
           {items.map((it, i) => (
@@ -26,7 +26,7 @@ export function HaveliPolaroids({ tone }: SectionProps) {
               {[0.18, 0.36, 0.64, 0.82].map((t) => (
                 <span key={t} className="hv-bulb" style={{ left: `${t * 100}%`, top: `${4 + 2 * (1 - t) * t * 36 * 1}px`, animationDelay: `${(i + t) * -0.9}s` }} aria-hidden />
               ))}
-              <button type="button" className="hv-pol-card" onClick={() => box.show(i)} aria-label={it.caption ? `Open photo: ${it.caption}` : `Open photo ${i + 1}`}>
+              <button type="button" className="hv-pol-card" onClick={() => box.show(i)} aria-label={it.caption ? t('Open photo: {caption}', { caption: it.caption }) : t('Open photo {n}', { n: i + 1 })}>
                 <span className="hv-pol-peg" aria-hidden />
                 <span className="hv-pol-img">
                   <Img media={it.media} alt={it.caption} />
@@ -39,10 +39,10 @@ export function HaveliPolaroids({ tone }: SectionProps) {
       </div>
       {items.length > 2 && (
         <div className="hv-strip-nav btn-row center">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => nudge(-1)} aria-label="Earlier photos">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => nudge(-1)} aria-label={t('Earlier photos')}>
             <InfoGlyph icon="left" />
           </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => nudge(1)} aria-label="More photos">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => nudge(1)} aria-label={t('More photos')}>
             <InfoGlyph icon="right" />
           </button>
         </div>

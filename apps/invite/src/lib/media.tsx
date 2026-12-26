@@ -1,5 +1,5 @@
 import type { MediaRef } from '@nimantran/shared';
-import { useState, type ImgHTMLAttributes } from 'react';
+import { useLayoutEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
 
 /** Image from a MediaRef with focal point, lazy loading and a soft fade-in. */
 export function Img({
@@ -10,21 +10,29 @@ export function Img({
   style,
   ...rest
 }: { media: MediaRef | null | undefined; alt?: string; eager?: boolean } & Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'>) {
-  const [loaded, setLoaded] = useState(false);
-  if (!media?.url) return null;
+  const ref = useRef<HTMLImageElement>(null);
+  // 'cached': already decoded when mounted, so show it at once (no fade, no flash).
+  const [state, setState] = useState<'loading' | 'loaded' | 'cached'>('loading');
+  const url = media?.url;
+  useLayoutEffect(() => {
+    const img = ref.current;
+    setState(img?.complete && img.naturalWidth > 0 ? 'cached' : 'loading');
+  }, [url]);
+  if (!url) return null;
   return (
     <img
-      src={media.url}
+      ref={ref}
+      src={url}
       alt={alt ?? media.alt ?? ''}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       draggable={false}
-      onLoad={() => setLoaded(true)}
+      onLoad={() => setState((s) => (s === 'cached' ? s : 'loaded'))}
       className={className}
       style={{
         objectPosition: `${media.focalX ?? 50}% ${media.focalY ?? 50}%`,
-        opacity: loaded ? 1 : 0,
-        transition: 'opacity .9s ease',
+        opacity: state === 'loading' ? 0 : 1,
+        transition: state === 'loaded' ? 'opacity .7s ease' : 'none',
         ...style,
       }}
       {...rest}

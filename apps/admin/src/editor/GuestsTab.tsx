@@ -4,13 +4,13 @@ import { toast } from 'sonner';
 import {
   Copy, Download, FileDown, MessageCircle, MessageSquareText, Pencil, Plus, QrCode, RefreshCw, Search, Trash2, Upload, UserPlus,
 } from 'lucide-react';
-import { guestInputSchema, inviteUrl, whatsappLink, whatsappMessage, fillTemplate, DEFAULT_WHATSAPP_TEMPLATE, type Guest, type GuestInput } from '@nimantran/shared';
+import { guestInputSchema, inviteUrl, whatsappLink, whatsappMessage, fillTemplate, DEFAULT_WHATSAPP_TEMPLATES, type Guest, type GuestInput, type Lang } from '@nimantran/shared';
 import { api, errorMessage } from '../lib/api';
 import { SITE_URL } from '../lib/config';
 import { downloadText, exportGuestsCsv, guestTemplateCsv, parseGuestCsv, type ParsedGuestRow } from '../lib/csv';
 import { copyText } from '../lib/utils';
 import { useEditor } from './EditorContext';
-import { useMessageTemplate } from './useMessageTemplate';
+import { useMessageTemplate, useMessageTemplates } from './useMessageTemplate';
 import { LinkCard } from '../components/LinkCard';
 import { QrDialog } from '../components/QrDialog';
 import { Badge } from '../components/ui/Badge';
@@ -38,12 +38,14 @@ function statusOf(g: Guest): { key: StatusKey; label: string; tone: 'success' | 
 function GuestDialog({ open, onClose, guest, invitationId }: { open: boolean; onClose: () => void; guest: Guest | null; invitationId: string }) {
   const { draft } = useEditor();
   const qc = useQueryClient();
-  const blank = { name: '', phone: '', side: 'both', group: '', maxGuests: 2, eventIds: null as string[] | null };
-  const [f, setF] = useState(() => (guest ? { name: guest.name, phone: guest.phone, side: guest.side, group: guest.group, maxGuests: guest.maxGuests, eventIds: guest.eventIds } : blank));
+  const blank = { name: '', phone: '', side: 'both', group: '', maxGuests: 2, eventIds: null as string[] | null, lang: draft.i18n.defaultLang as Lang };
+  const [f, setF] = useState(() => (guest ? { name: guest.name, phone: guest.phone, side: guest.side, group: guest.group, maxGuests: guest.maxGuests, eventIds: guest.eventIds, lang: guest.lang } : blank));
+  // Gujarati name: only sent when edited here (empty = translate it again for me).
+  const [nameLocal, setNameLocal] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: async () => {
-      const parsed = guestInputSchema.safeParse(f);
+      const parsed = guestInputSchema.safeParse(nameLocal === null ? f : { ...f, nameLocal });
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? 'Check the details and try again.');
       return guest ? api.updateGuest(guest.id, parsed.data) : api.createGuest(invitationId, parsed.data);
     },
@@ -64,6 +66,15 @@ function GuestDialog({ open, onClose, guest, invitationId }: { open: boolean; on
       footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="accent" loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{guest ? 'Save changes' : 'Add guest'}</Button></>}>
       <div className="space-y-4">
         <TextField label="Name on the invitation" placeholder="Sharma Family" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} data-autofocus hint="Exactly how they’ll be greeted, like “Rohan & Priya”." />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SelectField label="Language of their invitation" value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value as Lang })} hint="Their link opens in this language.">
+            <option value="en">English</option><option value="gu">ગુજરાતી (Gujarati)</option>
+          </SelectField>
+          {f.lang === 'gu' ? (
+            <TextField label="Name in Gujarati" lang="gu" placeholder={guest?.nameLocal || 'Written for you when you save'} value={nameLocal ?? guest?.nameLocal ?? ''} onChange={(e) => setNameLocal(e.target.value)}
+              hint={nameLocal === '' ? 'Will be written for you from the English name.' : 'Leave as is, or write it your way. Clear it to have it written again.'} />
+          ) : null}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="WhatsApp / phone" type="tel" placeholder="98765 43210" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} hint="10-digit Indian numbers get +91 added." />
           <SelectField label="Which side?" value={f.side} onChange={(e) => setF({ ...f, side: e.target.value as typeof f.side })}>
@@ -123,7 +134,7 @@ function ImportDialog({ open, onClose, invitationId }: { open: boolean; onClose:
         <Button variant="ghost" onClick={() => { reset(); onClose(); }}>Cancel</Button>
         <Button variant="accent" disabled={valid.length === 0} loading={imp.isPending} onClick={() => imp.mutate()}>{valid.length ? `Import ${valid.length} guest${valid.length === 1 ? '' : 's'}` : 'Import'}</Button></>}>
       <div className="space-y-4">
-        <p className="text-sm text-muted">Columns: <code>name</code> (required), <code>phone</code>, <code>side</code> (bride / groom / both), <code>group</code>, <code>maxGuests</code>, and <code>events</code> — event names separated by “;”. Leave events empty for all public events.</p>
+        <p className="text-sm text-muted">Columns: <code>name</code> (required), <code>phone</code>, <code>side</code> (bride / groom / both), <code>group</code>, <code>maxGuests</code>, <code>events</code> (event names separated by “;”, empty for all public events), <code>language</code> (english or gujarati) and, if you like, <code>gujarati name</code>. Gujarati names left empty are written for you.</p>
         <div className="flex items-center gap-3">
           <Button icon={<Upload className="size-4" />} onClick={() => input.current?.click()}>{fileName ? 'Choose another file' : 'Choose CSV file'}</Button>
           {fileName ? <span className="text-sm text-muted">{fileName}</span> : null}
@@ -135,13 +146,14 @@ function ImportDialog({ open, onClose, invitationId }: { open: boolean; onClose:
             <p className="text-sm"><strong>{valid.length}</strong> ready to import{rows.length - valid.length > 0 ? <>, <strong className="text-danger">{rows.length - valid.length}</strong> with problems (skipped)</> : null}.</p>
             <div className="max-h-80 overflow-auto rounded-control border border-line">
               <table className="w-full min-w-[600px] text-sm">
-                <thead className="sticky top-0 bg-wash text-left text-xs text-muted"><tr>{['Row', 'Name', 'Phone', 'Side', 'Group', 'People', 'Events', ''].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+                <thead className="sticky top-0 bg-wash text-left text-xs text-muted"><tr>{['Row', 'Name', 'Phone', 'Side', 'Group', 'People', 'Events', 'Language', ''].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">
                   {rows.map((r) => (
                     <tr key={r.line} className={r.problems.length ? 'bg-danger-soft/50' : ''}>
                       <td className="px-3 py-2 text-muted">{r.line}</td><td className="px-3 py-2 font-medium">{r.input.name || '—'}</td><td className="px-3 py-2">{r.input.phone || '—'}</td>
                       <td className="px-3 py-2">{r.input.side}</td><td className="px-3 py-2">{r.input.group || '—'}</td><td className="px-3 py-2">{r.input.maxGuests}</td>
                       <td className="px-3 py-2">{r.input.eventIds ? `${r.input.eventIds.length} chosen` : 'All public'}</td>
+                      <td className="px-3 py-2">{r.input.lang === 'gu' ? 'ગુજરાતી' : 'English'}</td>
                       <td className="px-3 py-2 text-xs text-danger">{[...r.problems, ...(r.unknownEvents.length ? [`Unknown event: ${r.unknownEvents.join(', ')}`] : [])].join('. ')}</td>
                     </tr>
                   ))}
@@ -156,34 +168,56 @@ function ImportDialog({ open, onClose, invitationId }: { open: boolean; onClose:
 }
 
 /* ───────── Message template ───────── */
-function TemplateDialog({ open, onClose, invId, sampleName }: { open: boolean; onClose: () => void; invId: string; sampleName: string }) {
+function TemplateEditor({ invId, lang, sampleName }: { invId: string; lang: Lang; sampleName: string }) {
   const { draft, meta } = useEditor();
-  const [template, save] = useMessageTemplate(invId);
+  const [template, save] = useMessageTemplate(invId, lang);
   const [text, setText] = useState(template);
-  const preview = whatsappMessage(draft, { guestName: sampleName, link: inviteUrl(SITE_URL, meta.slug, 'AbC123'), template: text });
+  const preview = whatsappMessage(draft, { guestName: sampleName, link: inviteUrl(SITE_URL, meta.slug, 'AbC123'), template: text, lang });
   return (
-    <Dialog open={open} onClose={onClose} size="lg" title="WhatsApp message" description="The message that opens in WhatsApp when you tap Send. It’s saved on this device."
-      footer={<><Button variant="ghost" onClick={() => setText(DEFAULT_WHATSAPP_TEMPLATE)}>Reset to default</Button><span className="mr-auto" /><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={() => { save(text); toast.success('Message saved'); onClose(); }}>Save message</Button></>}>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-3">
-          <TextArea label="Your message" rows={12} value={text} onChange={(e) => setText(e.target.value)} />
-          <p className="text-[13px] text-muted">Placeholders: {['{name}', '{couple}', '{date}', '{link}', '{hosts}'].map((p) => <code key={p} className="mr-1.5 rounded bg-wash px-1">{p}</code>)}</p>
-        </div>
-        <div>
-          <p className="mb-1.5 text-[13px] font-semibold">Preview for {sampleName}</p>
-          <div className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-[#dcf8c6] p-4 text-sm leading-relaxed shadow-sm">{fillTemplate(preview, {})}</div>
+    <div className="grid gap-5 md:grid-cols-2">
+      <div className="space-y-3">
+        <TextArea label={lang === 'gu' ? 'Message for Gujarati guests' : 'Message for English guests'} lang={lang} rows={12} value={text} onChange={(e) => setText(e.target.value)} />
+        <p className="text-[13px] text-muted">Placeholders: {['{name}', '{couple}', '{date}', '{link}', '{hosts}'].map((p) => <code key={p} className="mr-1.5 rounded bg-wash px-1">{p}</code>)}</p>
+        <div className="flex gap-2">
+          <Button size="sm" variant="primary" onClick={() => { save(text); toast.success('Message saved'); }}>Save message</Button>
+          <Button size="sm" variant="ghost" onClick={() => setText(DEFAULT_WHATSAPP_TEMPLATES[lang])}>Reset to default</Button>
         </div>
       </div>
+      <div>
+        <p className="mb-1.5 text-[13px] font-semibold">Preview for {sampleName}</p>
+        <div lang={lang} className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-[#dcf8c6] p-4 text-sm leading-relaxed shadow-sm">{fillTemplate(preview, {})}</div>
+      </div>
+    </div>
+  );
+}
+
+function TemplateDialog({ open, onClose, invId, sample }: { open: boolean; onClose: () => void; invId: string; sample: Record<Lang, string> }) {
+  const { draft } = useEditor();
+  const [lang, setLang] = useState<Lang>(draft.i18n.defaultLang);
+  return (
+    <Dialog open={open} onClose={onClose} size="lg" title="WhatsApp message" description="The message that opens in WhatsApp when you tap Send. Each guest gets the one in their language. Saved on this device."
+      footer={<Button variant="ghost" onClick={onClose}>Done</Button>}>
+      <div className="mb-4 flex w-fit rounded-full bg-ink/6 p-0.5" role="group" aria-label="Message language">
+        {([['en', 'English'], ['gu', 'ગુજરાતી']] as const).map(([l, label]) => (
+          <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
+            className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${lang === l ? 'bg-surface shadow-sm' : 'text-muted hover:text-ink'}`}>{label}</button>
+        ))}
+      </div>
+      <TemplateEditor key={lang} invId={invId} lang={lang} sampleName={sample[lang]} />
     </Dialog>
   );
 }
+
+/** How a guest is greeted in their own language. */
+const greetName = (g: Guest) => (g.lang === 'gu' && g.nameLocal) || g.name;
+const EVERYONE: Record<Lang, string> = { en: 'everyone', gu: 'સૌ સ્વજનો' };
 
 /* ───────── Tab ───────── */
 export function GuestsTab() {
   const { meta, draft } = useEditor();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['guests', meta.id], queryFn: () => api.listGuests(meta.id), staleTime: 0 });
-  const [template] = useMessageTemplate(meta.id);
+  const templates = useMessageTemplates(meta.id);
   const [search, setSearch] = useState('');
   const [side, setSide] = useState('all');
   const [status, setStatus] = useState('all');
@@ -197,7 +231,8 @@ export function GuestsTab() {
   const guests = q.data ?? [];
   const refresh = () => qc.invalidateQueries({ queryKey: ['guests', meta.id] });
   const general = inviteUrl(SITE_URL, meta.slug);
-  const generalMsg = whatsappMessage(draft, { guestName: 'everyone', link: general, template });
+  const generalLang = draft.i18n.defaultLang;
+  const generalMsg = whatsappMessage(draft, { guestName: EVERYONE[generalLang], link: general, template: templates[generalLang], lang: generalLang });
   const names = new Map(draft.events.map((e) => [e.id, e.name]));
 
   const rows = useMemo(() => {
@@ -211,7 +246,7 @@ export function GuestsTab() {
 
   const send = (g: Guest) => {
     const link = inviteUrl(SITE_URL, meta.slug, g.code);
-    window.open(whatsappLink(g.phone, whatsappMessage(draft, { guestName: g.name, link, template })), '_blank', 'noopener');
+    window.open(whatsappLink(g.phone, whatsappMessage(draft, { guestName: greetName(g), link, template: templates[g.lang], lang: g.lang })), '_blank', 'noopener');
     markSent.mutate(g, { onError: (e) => toast.error(errorMessage(e)) });
   };
 
@@ -260,7 +295,7 @@ export function GuestsTab() {
                 const evText = g.eventIds === null ? 'All public' : g.eventIds.length === 0 ? 'None' : g.eventIds.length <= 2 ? g.eventIds.map((id) => names.get(id) ?? 'Event').join(', ') : `${g.eventIds.length} chosen`;
                 return (
                   <tr key={g.id}>
-                    <td className="px-3 py-3"><div className="font-semibold">{g.name}</div><div className="text-xs text-muted">{g.phone || 'No phone'} · up to {g.maxGuests}</div><div className="mt-1.5 sm:hidden"><Badge tone={st.tone}>{st.label}</Badge></div></td>
+                    <td className="px-3 py-3"><div className="font-semibold">{g.name}{g.lang === 'gu' ? <Badge className="ml-2 align-middle" tone="info">ગુજરાતી</Badge> : null}</div>{g.lang === 'gu' && g.nameLocal ? <div lang="gu" className="text-[13px] text-muted">{g.nameLocal}</div> : null}<div className="text-xs text-muted">{g.phone || 'No phone'} · up to {g.maxGuests}</div><div className="mt-1.5 sm:hidden"><Badge tone={st.tone}>{st.label}</Badge></div></td>
                     <td className="hidden px-3 py-3 text-muted md:table-cell"><span className="capitalize">{g.side}</span>{g.group ? ` · ${g.group}` : ''}</td>
                     <td className="hidden px-3 py-3 text-muted lg:table-cell">{evText}</td>
                     <td className="px-3 py-3 max-sm:hidden"><Badge tone={st.tone}>{st.label}</Badge></td>
@@ -284,7 +319,7 @@ export function GuestsTab() {
 
       {editing ? <GuestDialog key={editing === 'new' ? 'new' : editing.id} open onClose={() => setEditing(null)} guest={editing === 'new' ? null : editing} invitationId={meta.id} /> : null}
       {importing ? <ImportDialog open onClose={() => setImporting(false)} invitationId={meta.id} /> : null}
-      {templ ? <TemplateDialog open onClose={() => setTempl(false)} invId={meta.id} sampleName={guests[0]?.name ?? 'Sharma Family'} /> : null}
+      {templ ? <TemplateDialog open onClose={() => setTempl(false)} invId={meta.id} sample={{ en: guests.find((g) => g.lang === 'en')?.name ?? 'Sharma Family', gu: greetName(guests.find((g) => g.lang === 'gu') ?? ({ name: 'શર્મા પરિવાર', lang: 'gu', nameLocal: 'શર્મા પરિવાર' } as Guest)) }} /> : null}
       <QrDialog open={Boolean(qr)} onClose={() => setQr(null)} url={qr ? inviteUrl(SITE_URL, meta.slug, qr.code) : ''} title={qr ? `Link for ${qr.name}` : ''} fileName={`invite-${qr?.code ?? 'guest'}`} />
       <ConfirmDialog open={Boolean(regen)} onClose={() => setRegen(null)} title="Create a new link?" confirmLabel="Create new link" destructive={false} onConfirm={() => regen && regenerate.mutateAsync(regen)}>
         <p>{regen?.name}’s current link will stop working. Use this if the link was shared with the wrong person. You’ll need to send the new link.</p>

@@ -15,6 +15,7 @@ export interface Slide {
 
 /** Full-screen viewer: swipe, arrow keys, Escape. Pauses page scrolling while open. */
 export function Lightbox({ slides, index, onClose, onIndex }: { slides: Slide[]; index: number; onClose(): void; onIndex(i: number): void }) {
+  const { t } = useExperience();
   const scroll = useScroll();
   const imgRef = useRef<HTMLImageElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -44,7 +45,7 @@ export function Lightbox({ slides, index, onClose, onIndex }: { slides: Slide[];
 
   if (!slide) return null;
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={t('Photo viewer')}>
       <div
         className="lightbox-stage"
         onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
@@ -57,18 +58,18 @@ export function Lightbox({ slides, index, onClose, onIndex }: { slides: Slide[];
         }}
       >
         <img ref={imgRef} src={slide.media.url} alt={slide.caption || slide.media.alt || ''} />
-        <button type="button" className="lightbox-btn lightbox-close" onClick={onClose} aria-label="Close">
+        <button type="button" className="lightbox-btn lightbox-close" onClick={onClose} aria-label={t('Close')}>
           <InfoGlyph icon="close" />
         </button>
       </div>
       <div className="lightbox-bar">
-        <button type="button" className="lightbox-btn" onClick={() => go(-1)} aria-label="Previous photo">
+        <button type="button" className="lightbox-btn" onClick={() => go(-1)} aria-label={t('Previous photo')}>
           <InfoGlyph icon="left" />
         </button>
         <p>
-          {slide.caption || `${index + 1} of ${slides.length}`}
+          {slide.caption || t('{n} of {total}', { n: index + 1, total: slides.length })}
         </p>
-        <button type="button" className="lightbox-btn" onClick={() => go(1)} aria-label="Next photo">
+        <button type="button" className="lightbox-btn" onClick={() => go(1)} aria-label={t('Next photo')}>
           <InfoGlyph icon="right" />
         </button>
       </div>
@@ -86,15 +87,15 @@ export function useLightbox(slides: Slide[]) {
 }
 
 export function Gallery({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const slides = content.gallery.items;
   const box = useLightbox(slides);
   return (
     <Section id="gallery" tone={tone}>
-      <SectionHead title={content.gallery.title || DEFAULT_TITLES.gallery} sub={content.gallery.subtitle} />
+      <SectionHead title={content.gallery.title || t(DEFAULT_TITLES.gallery)} sub={content.gallery.subtitle} />
       <div className="gal">
         {slides.map((s, i) => (
-          <button type="button" className="gal-item" key={i} onClick={() => box.show(i)} data-reveal="clip-up" data-delay={String((i % 3) * 0.08)} aria-label={s.caption ? `Open photo: ${s.caption}` : `Open photo ${i + 1}`}>
+          <button type="button" className="gal-item" key={i} onClick={() => box.show(i)} data-reveal="clip-up" data-delay={String((i % 3) * 0.08)} aria-label={s.caption ? t('Open photo: {caption}', { caption: s.caption }) : t('Open photo {n}', { n: i + 1 })}>
             <Img media={s.media} alt={s.caption} />
             {s.caption && <span className="gal-cap">{s.caption}</span>}
           </button>

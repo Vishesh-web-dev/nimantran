@@ -1,6 +1,6 @@
 import { dateParts } from '@nimantran/shared';
 import { useRef, type CSSProperties } from 'react';
-import { gsap, prefersReducedMotion, SplitText, useGSAP } from '../../engine/gsap';
+import { gsap, prefersReducedMotion, splitLetters, useGSAP } from '../../engine/gsap';
 import { useExperience } from '../../experience/context';
 import { Img } from '../../lib/media';
 import { Crescent } from '../../ornaments/symbols';
@@ -15,15 +15,15 @@ const LAMPS = [
 ];
 
 export function NoorHero() {
-  const { content, names, joiner, opened, main, mode } = useExperience();
+  const { t, lang, content, names, joiner, opened, main, mode } = useExperience();
   const root = useRef<HTMLElement>(null);
   const general = content.kind === 'general' && content.title;
-  const parts = main?.date ? dateParts(main.date) : null;
+  const parts = main?.date ? dateParts(main.date, lang) : null;
   const city = main?.address ? main.address.split(',').map((s) => s.trim()).filter(Boolean).slice(-2, -1)[0] ?? '' : '';
   const place = (city || main?.venueName || '').replace(/\s*\d{5,6}$/, '');
   const bismillah = content.blessing.symbol === 'bismillah';
   const photo = content.hero.image;
-  const label = `${names[0]} and ${names[1]}`;
+  const label = t('{a} and {b}', { a: names[0], b: names[1] });
 
   useGSAP(
     () => {
@@ -35,7 +35,7 @@ export function NoorHero() {
         gsap.set(q('.nr-hero-arch'), { clipPath: 'inset(100% -6% -6% -6%)' });
         return;
       }
-      const split = q('.nr-name').map((el) => SplitText.create(el, { type: 'chars', mask: 'chars' }));
+      const letters = q('.nr-name').flatMap((el) => splitLetters(el));
       const tl = gsap.timeline({ defaults: { ease: 'silk' } });
       tl.to(q('.nr-pivot'), { yPercent: 0, duration: 2.2, ease: 'elastic.out(1, 0.45)', stagger: 0.1 }, 0)
         .to(q('.nr-hero-arch'), { clipPath: 'inset(-6% -6% -6% -6%)', duration: 1.9, ease: 'ceremony' }, 0.15)
@@ -43,7 +43,7 @@ export function NoorHero() {
         .to(q('.nr-fade'), { autoAlpha: 1, duration: 1.2, stagger: 0.14 }, 0.5)
         .to(q('.nr-reflect'), { autoAlpha: 0.34, duration: 2 }, 1.2)
         .set(q('.nr-name'), { autoAlpha: 1 }, 1)
-        .from(split.flatMap((s) => s.chars), { yPercent: 110, rotate: 6, duration: 1.2, stagger: 0.05 }, 1)
+        .from(letters, { yPercent: 110, rotate: 6, duration: 1.2, stagger: 0.05 }, 1)
         .fromTo(q('.nr-weds'), { autoAlpha: 0, scale: 0.5 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'back.out(2)' }, 1.4);
       gsap.to(q('.nr-hero-arch'), {
         yPercent: -4,
@@ -86,7 +86,7 @@ export function NoorHero() {
       </div>
       <div className="nr-hero-inner">
         <Crescent className="nr-hero-mark nr-fade" />
-        <p className="nr-kicker nr-fade">{content.hero.kicker || 'Together with their families'}</p>
+        <p className="nr-kicker nr-fade">{content.hero.kicker || t('Together with their families')}</p>
         <div className="nr-hero-arch">
           <NoorFrame shape="arch">{media(false)}</NoorFrame>
         </div>

@@ -57,7 +57,7 @@ export function SectionHead({ title, sub }: { title: string; sub?: string }) {
 
 /** "Add to calendar" with Google Calendar and a .ics download (Apple, Outlook). */
 export function CalendarButton({ event, className = 'btn btn-ghost btn-sm' }: { event: InvitationEvent; className?: string }) {
-  const { names, content } = useExperience();
+  const { t, names, content } = useExperience();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const title = `${event.name} · ${content.kind === 'general' && content.title ? content.title : `${names[0]} & ${names[1]}`}`;
@@ -85,7 +85,7 @@ export function CalendarButton({ event, className = 'btn btn-ghost btn-sm' }: { 
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${event.name.replace(/[^\w]+/g, '-').toLowerCase() || 'event'}.ics`;
+    a.download = `${event.name.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'event'}.ics`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
     setOpen(false);
@@ -94,15 +94,15 @@ export function CalendarButton({ event, className = 'btn btn-ghost btn-sm' }: { 
   return (
     <div className="cal" ref={ref}>
       <button type="button" className={className} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        Add to calendar
+        {t('Add to calendar')}
       </button>
       {open && (
         <div className="cal-menu" role="menu">
           <a role="menuitem" href={google} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            Google Calendar
+            {t('Google Calendar')}
           </a>
           <button role="menuitem" type="button" onClick={downloadIcs}>
-            Apple or Outlook calendar
+            {t('Apple or Outlook calendar')}
           </button>
         </div>
       )}

@@ -50,16 +50,16 @@ function buildShapes() {
 }
 
 export function GulaabIntro({ onBegin, onReveal, onDone }: IntroProps) {
-  const { content, guest, names, joiner, main } = useExperience();
+  const { t, lang, content, guest, names, joiner, main } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const shapes = useMemo(buildShapes, []);
 
   const general = content.kind === 'general' && content.title;
-  const mono = content.branding.monogram?.trim() || `${names[0].charAt(0)} ${joiner === 'weds' ? '&' : joiner} ${names[1].charAt(0)}`.trim();
-  const parts = main?.date ? dateParts(main.date) : null;
-  const family = guest && /\b(family|families|household|friends|team)\b/i.test(guest.name);
-  const to = guest ? (family ? `To the ${guest.name.replace(/^the\s+/i, '')}` : `To ${guest.name}`) : 'To you, with love';
+  const mono = content.branding.monogram?.trim() || `${names[0].charAt(0)} ${joiner.trim().length > 2 ? '&' : joiner} ${names[1].charAt(0)}`.trim();
+  const parts = main?.date ? dateParts(main.date, lang) : null;
+  const family = guest && /\b(family|families|household|friends|team)\b|પરિવાર|કુટુંબ/i.test(guest.name);
+  const to = guest ? (family ? t('To the {name}', { name: guest.name.replace(/^the\s+/i, '') }) : t('To {name}', { name: guest.name })) : t('To you, with love');
 
   const { contextSafe } = useGSAP(
     () => {
@@ -135,14 +135,14 @@ export function GulaabIntro({ onBegin, onReveal, onDone }: IntroProps) {
       .add(onDone);
   });
 
-  const title = general ? content.title : `${names[0]} ${joiner === 'weds' ? '&' : joiner} ${names[1]}`;
+  const title = general ? content.title : `${names[0]} ${/^(weds|સંગ)$/i.test(joiner.trim()) ? '&' : joiner} ${names[1]}`;
 
   return (
-    <div className="intro gl-intro" ref={root} role="dialog" aria-label="Invitation envelope">
+    <div className="intro gl-intro" ref={root} role="dialog" aria-label={t('Invitation envelope')}>
       <div className="gl-intro-bg" />
       <div className="gl-intro-top">
         <p className="gl-intro-title">{title}</p>
-        <p className="gl-intro-sub">{general ? 'has sent you an invitation' : 'have sent you a letter'}</p>
+        <p className="gl-intro-sub">{general ? t('has sent you an invitation') : t('have sent you a letter')}</p>
       </div>
       <div className="gl-env">
         <div className="gl-shadow" />
@@ -152,9 +152,9 @@ export function GulaabIntro({ onBegin, onReveal, onDone }: IntroProps) {
         <div className="gl-back" style={{ clipPath: shapes.back }} />
         <div className="gl-card">
           <div className="gl-card-in">
-            <p className="gl-card-k">{general ? 'You are invited to' : 'Together with their families'}</p>
+            <p className="gl-card-k">{general ? t('You are invited to') : t('Together with their families')}</p>
             <p className="gl-card-n">{title}</p>
-            {!general && <p className="gl-card-s">are getting married</p>}
+            {!general && <p className="gl-card-s">{t('are getting married')}</p>}
             {parts && (
               <p className="gl-card-d">
                 {parts.day} · {parts.monthNum} · {parts.year}
@@ -184,7 +184,7 @@ export function GulaabIntro({ onBegin, onReveal, onDone }: IntroProps) {
       </div>
       <button type="button" className="gl-open intro-tap" onClick={open}>
         <span className="gl-open-ring" aria-hidden />
-        Break the seal
+        {t('Break the seal')}
       </button>
     </div>
   );

@@ -1,5 +1,7 @@
 import {
   coupleNames,
+  localizeContent,
+  type Lang,
   mainEvent,
   visibleEvents,
   type InvitationContent,
@@ -7,6 +9,7 @@ import {
   type PublicInvitation,
   type SectionKey,
 } from '@nimantran/shared';
+import { makeT } from '../i18n/t';
 import type { ExperienceActions, ExperienceData, ExperienceMode } from './context';
 
 export interface BuildInput {
@@ -14,6 +17,8 @@ export interface BuildInput {
   slug: string;
   content: InvitationContent;
   guest: PublicGuest | null;
+  /** Forced language (URL or editor toggle). Default: the guest's, else the invitation's. */
+  lang?: Lang;
   rsvp?: PublicInvitation['rsvp'];
   wishes?: PublicInvitation['wishes'];
   rsvpClosed?: boolean;
@@ -21,8 +26,14 @@ export interface BuildInput {
   actions: ExperienceActions;
 }
 
+export function experienceLang(input: Pick<BuildInput, 'lang' | 'guest' | 'content'>): Lang {
+  return input.lang ?? input.guest?.lang ?? input.content.i18n.defaultLang;
+}
+
 export function buildExperience(input: BuildInput): ExperienceData {
-  const { content, guest, mode } = input;
+  const { guest, mode } = input;
+  const lang = experienceLang(input);
+  const content = localizeContent(input.content, lang);
   // Live payloads arrive already filtered by the server. Demo/preview filter here;
   // the editor's preview shows everything so private events can be checked too.
   const events =
@@ -50,6 +61,8 @@ export function buildExperience(input: BuildInput): ExperienceData {
   return {
     mode,
     slug: input.slug,
+    lang,
+    t: makeT(lang),
     content,
     guest,
     rsvp: input.rsvp ?? null,

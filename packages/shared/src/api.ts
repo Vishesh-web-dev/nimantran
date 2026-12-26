@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { invitationContentSchema, type InvitationContent } from './content.js';
+import { invitationContentSchema, LANGS, type InvitationContent, type Lang } from './content.js';
 
 /* ─────────────────────────── Shared helpers ─────────────────────────── */
 
@@ -162,6 +162,14 @@ export const guestInputSchema = z.object({
   eventIds: z.array(z.string().max(64)).max(20).nullable().default(null),
   personalMessage: z.string().trim().max(500).default(''),
   notes: z.string().trim().max(500).default(''),
+  /** Language their personal link opens in. */
+  lang: z.enum(LANGS).default('en'),
+  /**
+   * Their name and personal message in Gujarati, written by hand. Empty
+   * means "translate it for me"; left out means "keep what is there".
+   */
+  nameLocal: z.string().trim().max(160).optional(),
+  messageLocal: z.string().trim().max(800).optional(),
 });
 export type GuestInput = z.input<typeof guestInputSchema>;
 
@@ -182,12 +190,27 @@ export interface Guest {
   eventIds: string[] | null;
   personalMessage: string;
   notes: string;
+  lang: Lang;
+  /** Gujarati name and message (automatic unless written by hand). */
+  nameLocal: string;
+  messageLocal: string;
   sentAt: string | null;
   firstOpenedAt: string | null;
   lastOpenedAt: string | null;
   openCount: number;
   createdAt: string;
   rsvp: { attending: RsvpAttending; guestCount: number; updatedAt: string } | null;
+}
+
+/* ─────────────────────────── Translation ─────────────────────────── */
+
+export const translateRequestSchema = z.object({
+  lang: z.enum(['gu']),
+  texts: z.array(z.string().max(4000)).min(1).max(400),
+});
+export interface TranslateResponse {
+  /** Same order as the request. */
+  texts: string[];
 }
 
 /* ─────────────────────────── RSVP ─────────────────────────── */
@@ -309,7 +332,9 @@ export interface MediaItem {
 
 export interface PublicGuest {
   code: string;
+  /** Already in the guest's language. */
   name: string;
+  lang: Lang;
   maxGuests: number;
   personalMessage: string;
 }

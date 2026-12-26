@@ -16,6 +16,7 @@ export function DemoPage() {
   const { theme = 'haveli' } = useParams();
   const [params] = useSearchParams();
   const guestName = params.get('guest');
+  const lang = params.get('lang') === 'gu' ? ('gu' as const) : undefined;
   const valid = (THEME_IDS as readonly string[]).includes(theme);
 
   const input = useMemo(() => {
@@ -25,11 +26,12 @@ export function DemoPage() {
       mode: 'demo' as const,
       slug: `demo-${theme}`,
       content,
-      guest: guestName ? { code: 'demo', name: guestName, maxGuests: 4, personalMessage: '' } : null,
+      guest: guestName ? { code: 'demo', name: guestName, lang: lang ?? ('en' as const), maxGuests: 4, personalMessage: '' } : null,
+      lang,
       wishes: SAMPLE_WISHES,
       actions: simulatedActions,
     };
-  }, [theme, guestName, valid]);
+  }, [theme, guestName, valid, lang]);
 
   if (!input) return <PageMessage title="No such template" text="Pick one of the templates on the home page." action={{ href: '/', label: 'See all templates' }} />;
   return <ThemedExperience input={input} skipIntro={params.has('nointro')} />;

@@ -1,5 +1,6 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from 'react';
 import type {
+  Lang,
   InvitationContent,
   InvitationEvent,
   PublicGuest,
@@ -9,12 +10,18 @@ import type {
   ThemeId,
 } from '@nimantran/shared';
 import type { ParticlePreset } from '../engine/particles';
+import type { T } from '../i18n/t';
 
 export type ExperienceMode = 'live' | 'demo' | 'preview';
 
 export interface ExperienceData {
   mode: ExperienceMode;
   slug: string;
+  /** Language the page is shown in. */
+  lang: Lang;
+  /** Fixed UI text in that language: t('Will you join us?'). */
+  t: T;
+  /** The couple's content, already translated into `lang` where a translation exists. */
   content: InvitationContent;
   guest: PublicGuest | null;
   rsvp: PublicInvitation['rsvp'];

@@ -17,7 +17,7 @@ const STRINGS = [
 ];
 
 export function MangalamIntro({ onBegin, onReveal, onDone }: IntroProps) {
-  const { content, guest, names, joiner } = useExperience();
+  const { t, content, guest, names, joiner } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const idle = useRef<gsap.core.Timeline | null>(null);
@@ -91,7 +91,7 @@ export function MangalamIntro({ onBegin, onReveal, onDone }: IntroProps) {
   const title = content.kind === 'general' && content.title ? content.title : `${names[0]} ${joiner} ${names[1]}`;
 
   return (
-    <div className="intro mg-intro" ref={root} role="dialog" aria-label="Invitation cover" style={{ '--mg-zari-v': ZARI_V } as CSSProperties}>
+    <div className="intro mg-intro" ref={root} role="dialog" aria-label={t('Invitation cover')} style={{ '--mg-zari-v': ZARI_V } as CSSProperties}>
       <MangalamDefs />
       <div className="mg-floor" />
       <div className="mg-warm" />
@@ -104,8 +104,8 @@ export function MangalamIntro({ onBegin, onReveal, onDone }: IntroProps) {
         ))}
       </div>
       <div className="mg-intro-copy">
-        <p className="mg-dear">{guest ? `Dear ${guest.name},` : 'You are warmly invited'}</p>
-        <p className="mg-intro-sub">{content.kind === 'general' ? 'to celebrate' : 'to the wedding of'}</p>
+        <p className="mg-dear">{guest ? t('Dear {name},', { name: guest.name }) : t('You are warmly invited')}</p>
+        <p className="mg-intro-sub">{content.kind === 'general' ? t('to celebrate') : t('to the wedding of')}</p>
         <h1 className="mg-intro-names">{title}</h1>
       </div>
       <div className="mg-scene" aria-hidden>
@@ -118,7 +118,7 @@ export function MangalamIntro({ onBegin, onReveal, onDone }: IntroProps) {
       </div>
       <button type="button" className="mg-open intro-tap" onClick={open}>
         <span className="mg-open-ring" aria-hidden />
-        Light the lamp
+        {t('Light the lamp')}
       </button>
       <div className="mg-cur mg-cur-l" aria-hidden>
         <i />

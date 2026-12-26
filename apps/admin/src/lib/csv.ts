@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import type { Guest, GuestInput, InvitationEvent, Rsvp } from '@nimantran/shared';
+import type { Guest, GuestInput, InvitationEvent, Lang, Rsvp } from '@nimantran/shared';
 import { inviteUrl } from '@nimantran/shared';
 
 export function downloadText(filename: string, text: string, type = 'text/csv;charset=utf-8') {
@@ -14,16 +14,23 @@ export function downloadText(filename: string, text: string, type = 'text/csv;ch
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export const GUEST_CSV_HEADERS = ['name', 'phone', 'side', 'group', 'maxGuests', 'events'] as const;
+export const GUEST_CSV_HEADERS = ['name', 'phone', 'side', 'group', 'maxGuests', 'events', 'language', 'gujarati name'] as const;
 
 export function guestTemplateCsv(): string {
   return Papa.unparse({
     fields: [...GUEST_CSV_HEADERS],
     data: [
-      ['Sharma Family', '9876543210', 'groom', 'Family', '4', ''],
-      ['Priya & Rohan', '+91 98765 00000', 'bride', 'College friends', '2', 'Sangeet; Wedding'],
+      ['Sharma Family', '9876543210', 'groom', 'Family', '4', '', 'english', ''],
+      ['Patel Family', '98250 12345', 'bride', 'Family', '5', '', 'gujarati', ''],
+      ['Priya & Rohan', '+91 98765 00000', 'bride', 'College friends', '2', 'Sangeet; Wedding', 'gujarati', 'પ્રિયા અને રોહન'],
     ],
   });
+}
+
+/** "gujarati", "gu", "Guj", "ગુજરાતી" → gu; anything else → en. */
+export function parseLang(value: string | undefined): Lang {
+  const v = (value ?? '').trim().toLowerCase();
+  return v.startsWith('gu') || v.startsWith('ગુ') ? 'gu' : 'en';
 }
 
 export interface ParsedGuestRow {
@@ -79,6 +86,11 @@ export function parseGuestCsv(text: string, events: InvitationEvent[]): { rows: 
         group: (raw.group ?? '').trim(),
         maxGuests,
         eventIds: ids.length > 0 ? ids : null,
+        lang: parseLang(raw.language ?? raw.lang),
+        ...(() => {
+          const local = (raw.gujaratiname ?? raw.namegujarati ?? raw.namegu ?? '').trim();
+          return local ? { nameLocal: local } : {};
+        })(),
       },
       unknownEvents,
       problems,
@@ -90,7 +102,7 @@ export function parseGuestCsv(text: string, events: InvitationEvent[]): { rows: 
 export function exportGuestsCsv(guests: Guest[], events: InvitationEvent[], siteUrl: string, slug: string): string {
   const names = new Map(events.map((e) => [e.id, e.name]));
   return Papa.unparse({
-    fields: ['name', 'phone', 'side', 'group', 'maxGuests', 'events', 'personal link', 'sent', 'opened', 'rsvp', 'people coming'],
+    fields: ['name', 'phone', 'side', 'group', 'maxGuests', 'events', 'language', 'gujarati name', 'personal link', 'sent', 'opened', 'rsvp', 'people coming'],
     data: guests.map((g) => [
       g.name,
       g.phone,
@@ -98,6 +110,8 @@ export function exportGuestsCsv(guests: Guest[], events: InvitationEvent[], site
       g.group,
       g.maxGuests,
       g.eventIds ? g.eventIds.map((id) => names.get(id) ?? id).join('; ') : '',
+      g.lang === 'gu' ? 'gujarati' : 'english',
+      g.nameLocal,
       inviteUrl(siteUrl, slug, g.code),
       g.sentAt ? 'yes' : 'no',
       g.openCount,

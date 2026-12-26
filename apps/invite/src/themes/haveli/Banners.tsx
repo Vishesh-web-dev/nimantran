@@ -10,7 +10,7 @@ const CLOTHS = ['marigold', 'rani', 'lime', 'leaf'] as const;
 
 /** Events as festival banners hung on cords; they sway with the speed of your scroll. */
 export function HaveliBanners({ tone }: SectionProps) {
-  const { events } = useExperience();
+  const { t, lang, events } = useExperience();
   const list = useRef<HTMLUListElement>(null);
 
   useGSAP(
@@ -39,7 +39,7 @@ export function HaveliBanners({ tone }: SectionProps) {
 
   return (
     <Section id="events" tone={tone} className="hv-events">
-      <SectionHead title={DEFAULT_TITLES.events} sub="Every ceremony is a reason to gather. Here is where and when." />
+      <SectionHead title={t(DEFAULT_TITLES.events)} sub={t('Every ceremony is a reason to gather. Here is where and when.')} />
       <ul className="hv-banners" ref={list}>
         {events.map((e, i) => (
           <li className="hv-banner" key={e.id} data-cloth={CLOTHS[i % CLOTHS.length]}>
@@ -54,7 +54,7 @@ export function HaveliBanners({ tone }: SectionProps) {
                   <EventGlyph icon={e.icon} />
                 </span>
                 <h3 className="hv-banner-name">{e.name}</h3>
-                <p className="hv-banner-when">{eventWhen(e)}</p>
+                <p className="hv-banner-when">{eventWhen(e, lang)}</p>
                 {e.image?.url && (
                   <div className="hv-banner-img">
                     <Img media={e.image} alt={e.name} />

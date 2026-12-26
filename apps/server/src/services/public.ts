@@ -82,7 +82,13 @@ export async function getPublicInvitation(db: Db, slug: string, code?: string | 
     slug: inv.slug,
     content,
     guest: guest
-      ? { code: guest.code, name: guest.name, maxGuests: guest.maxGuests, personalMessage: guest.personalMessage }
+      ? {
+          code: guest.code,
+          name: (guest.lang === 'gu' && guest.local?.name) || guest.name,
+          lang: guest.lang,
+          maxGuests: guest.maxGuests,
+          personalMessage: (guest.lang === 'gu' && guest.local?.message) || guest.personalMessage,
+        }
       : null,
     rsvp,
     wishes: wishRows.map((w) => ({ ...w, createdAt: w.createdAt.toISOString() })),

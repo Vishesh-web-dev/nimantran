@@ -32,10 +32,10 @@ export function NightArt() {
 }
 
 export function ChandniHero() {
-  const { content, names, joiner, opened, main, mode } = useExperience();
+  const { t, lang, content, names, joiner, opened, main, mode } = useExperience();
   const root = useRef<HTMLElement>(null);
   const general = content.kind === 'general' && content.title;
-  const parts = main?.date ? dateParts(main.date) : null;
+  const parts = main?.date ? dateParts(main.date, lang) : null;
   const phase = main?.date ? moonPhaseOf(main.date) : null;
   const city = main?.address ? main.address.split(',').map((s) => s.trim()).filter(Boolean).slice(-2, -1)[0] ?? '' : '';
   const place = city || main?.venueName || '';
@@ -99,13 +99,13 @@ export function ChandniHero() {
       <div className="cn-h-layer cn-h-l4" aria-hidden><Silhouette d={HILLS_FRONT} /></div>
 
       <div className="cn-hero-inner">
-        <p className="cn-kicker cn-h-fade">{content.hero.kicker || 'Together with their families'}</p>
+        <p className="cn-kicker cn-h-fade">{content.hero.kicker || t('Together with their families')}</p>
         <div className="cn-h-photo">
           <ChandniFrame shape="circle">
             {content.hero.video?.url && mode !== 'preview' ? (
-              <video src={content.hero.video.url} poster={photo?.url} autoPlay muted loop playsInline aria-label={`${names[0]} and ${names[1]}`} />
+              <video src={content.hero.video.url} poster={photo?.url} autoPlay muted loop playsInline aria-label={t('{a} and {b}', { a: names[0], b: names[1] })} />
             ) : photo?.url ? (
-              <Img media={photo} alt={`${names[0]} and ${names[1]}`} eager />
+              <Img media={photo} alt={t('{a} and {b}', { a: names[0], b: names[1] })} eager />
             ) : (
               <NightArt />
             )}
@@ -132,7 +132,7 @@ export function ChandniHero() {
             {phase !== null && (
               <p className="cn-when-phase">
                 <Sparkle className="cn-when-spark" />
-                under a {moonPhaseName(phase)}
+                {t('under a {phase}', { phase: t(moonPhaseName(phase)) })}
               </p>
             )}
             {place && <p className="cn-when-place">{place}</p>}

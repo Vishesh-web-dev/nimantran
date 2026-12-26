@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-gujarati": "^6.0.0",
+    "@fontsource-variable/rasa": "^6.0.0",
     "@fontsource/amiri": "^5.3.1",
     "@fontsource/aref-ruqaa": "^5.3.1",
     "@fontsource/bodoni-moda": "^5.3.1",

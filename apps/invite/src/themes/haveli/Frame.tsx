@@ -17,24 +17,30 @@ export function HaveliFrame({ children, shape = 'arch', className = '', reveal }
     );
   }
   return (
-    <div className={`hv-jharokha ${className}`} data-reveal={reveal ? 'clip-arch' : undefined}>
-      <div className="hv-jharokha-img" style={{ WebkitMaskImage: MASK, maskImage: MASK }}>
+    <div className={`hv-jharokha ${className}`} data-reveal={reveal ? 'frame' : undefined}>
+      <div className="hv-jharokha-img" data-frame-clip="up" style={{ WebkitMaskImage: MASK, maskImage: MASK }}>
         {children}
       </div>
       <svg className="hv-jharokha-line" viewBox={`-14 -44 ${W + 28} ${H + 70}`} preserveAspectRatio="none" aria-hidden>
-        <path d={LINE} fill="none" stroke="#c98f4a" strokeWidth="7" />
-        <path d={LINE} fill="none" stroke="#f3d199" strokeWidth="1.4" />
+        <g data-frame-draw>
+          <path d={LINE} fill="none" stroke="#c98f4a" strokeWidth="7" />
+          <path d={LINE} fill="none" stroke="#f3d199" strokeWidth="1.4" />
+        </g>
+        <g data-frame-pop="drop">
         <g transform={`translate(${W / 2} -8)`}>
           <path d="M-30 4c0-20 13-30 30-30s30 10 30 30z" fill="#d9a35d" stroke="#9c5f24" strokeWidth="1.5" />
           <path d="M-36 4h72v6h-72z" fill="#b97a35" />
           <path d="M0-26v-10" stroke="#9c5f24" strokeWidth="2" />
           <circle cy="-38" r="3.5" fill="#d8a23e" />
         </g>
+        </g>
+        <g data-frame-pop="rise">
         <g transform={`translate(0 ${H})`}>
           <path d={`M-12 0h${W + 24}v10h-${W + 24}z`} fill="#c98f4a" stroke="#9c5f24" strokeWidth="1.2" />
           {[0.12, 0.37, 0.63, 0.88].map((t) => (
             <path key={t} d={`M${W * t - 7} 10h14l-3 12h-8z`} fill="#b97a35" stroke="#9c5f24" strokeWidth="1" />
           ))}
+        </g>
         </g>
       </svg>
     </div>

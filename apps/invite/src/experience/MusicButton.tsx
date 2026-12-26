@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { music, type MusicState } from '../engine/audio';
+import { useExperience } from './context';
 
 export function MusicButton({ visible }: { visible: boolean }) {
+  const { t } = useExperience();
   const [state, setState] = useState<MusicState>(music.state);
   const [hint, setHint] = useState(false);
 
@@ -23,7 +25,7 @@ export function MusicButton({ visible }: { visible: boolean }) {
       data-on={state.playing}
       data-hint={hint}
       onClick={() => music.toggle()}
-      aria-label={state.playing ? 'Pause music' : 'Play music'}
+      aria-label={state.playing ? t('Pause music') : t('Play music')}
       aria-pressed={state.playing}
     >
       <span className="music-bars" aria-hidden>
@@ -32,7 +34,7 @@ export function MusicButton({ visible }: { visible: boolean }) {
         <i />
         <i />
       </span>
-      <span className="music-label">{state.playing ? state.title || 'Now playing' : 'Music paused'}</span>
+      <span className="music-label">{state.playing ? state.title || t('Now playing') : t('Music paused')}</span>
     </button>
   );
 }

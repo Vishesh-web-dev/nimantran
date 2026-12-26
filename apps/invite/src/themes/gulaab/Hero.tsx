@@ -1,16 +1,16 @@
 import { dateParts } from '@nimantran/shared';
 import { useRef } from 'react';
-import { gsap, prefersReducedMotion, SplitText, useGSAP } from '../../engine/gsap';
+import { gsap, prefersReducedMotion, splitLetters, useGSAP } from '../../engine/gsap';
 import { useExperience } from '../../experience/context';
 import { Img } from '../../lib/media';
 import { BotanicalLeft, BotanicalRight, PortraitArt } from './art';
 import { GulaabFrame } from './Frame';
 
 export function GulaabHero() {
-  const { content, names, joiner, opened, main, mode } = useExperience();
+  const { t, lang, content, names, joiner, opened, main, mode } = useExperience();
   const root = useRef<HTMLElement>(null);
   const general = content.kind === 'general' && content.title;
-  const parts = main?.date ? dateParts(main.date) : null;
+  const parts = main?.date ? dateParts(main.date, lang) : null;
   const city = main?.address ? main.address.split(',').map((s) => s.trim()).filter(Boolean).slice(-2, -1)[0] ?? '' : '';
   const place = city || main?.venueName || '';
   const len = Math.max(5, names[0].length, names[1].length);
@@ -26,7 +26,7 @@ export function GulaabHero() {
         gsap.set(q('.gl-photo'), { clipPath: 'inset(100% 0% 0% 0% round 50% 50% 0 0)' });
         return;
       }
-      const split = q('.gl-name').map((el) => SplitText.create(el, { type: 'chars', mask: 'chars' }));
+      const letters = q('.gl-name').flatMap((el) => splitLetters(el));
       const tl = gsap.timeline({ defaults: { ease: 'silk' } });
       tl.to(q('.gl-photo'), { clipPath: 'inset(0% 0% 0% 0% round 50% 50% 0 0)', duration: 1.8, ease: 'ceremony' }, 0)
         .from(q('.gl-photo img, .gl-photo video, .gl-photo .gl-fallback'), { scale: 1.3, duration: 2.6 }, 0)
@@ -34,7 +34,7 @@ export function GulaabHero() {
         .from(q('.gl-fr-line'), { autoAlpha: 0, x: -12, y: -12, duration: 1.4 }, 0.9)
         .to(q('.gl-kicker'), { autoAlpha: 1, duration: 1.1 }, 0.4)
         .set(q('.gl-name'), { autoAlpha: 1 }, 0.7)
-        .from(split.flatMap((s) => s.chars), { yPercent: 118, rotate: 7, duration: 1.2, stagger: 0.05 }, 0.7)
+        .from(letters, { yPercent: 118, rotate: 7, duration: 1.2, stagger: 0.05 }, 0.7)
         .fromTo(q('.gl-amp'), { autoAlpha: 0, scale: 0.4, rotate: -20 }, { autoAlpha: 1, scale: 1, rotate: 0, duration: 1.1, ease: 'back.out(2)' }, 1.3)
         .to(q('.gl-meta .gl-fade, .gl-scroll'), { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.14 }, 1.5);
 
@@ -48,13 +48,13 @@ export function GulaabHero() {
   );
 
   const photo = content.hero.image;
-  const alt = `${names[0]} and ${names[1]}`;
+  const alt = t('{a} and {b}', { a: names[0], b: names[1] });
   return (
     <header className="gl-hero" ref={root} id="top" style={{ '--len': len } as React.CSSProperties}>
       <BotanicalLeft className="gl-bot gl-bot-l" />
       <BotanicalRight className="gl-bot gl-bot-r" />
       <div className="gl-hero-inner">
-        <p className="gl-kicker gl-fade">{content.hero.kicker || 'Together with their families'}</p>
+        <p className="gl-kicker gl-fade">{content.hero.kicker || t('Together with their families')}</p>
         <div className="gl-stage">
           <div className="gl-photo">
             <GulaabFrame shape="arch">

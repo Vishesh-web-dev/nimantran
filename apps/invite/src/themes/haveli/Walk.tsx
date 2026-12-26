@@ -1,6 +1,6 @@
 import type { Person } from '@nimantran/shared';
 import { useRef } from 'react';
-import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from '../../engine/gsap';
+import { gsap, prefersReducedMotion, ScrollTrigger, splitLetters, useGSAP } from '../../engine/gsap';
 import { useExperience, type SectionProps } from '../../experience/context';
 import { Img } from '../../lib/media';
 import { InfoGlyph } from '../../ornaments/icons';
@@ -21,6 +21,7 @@ export function HaveliWalk(props: SectionProps) {
 }
 
 function Walk({ people, tone }: { people: Array<[Person, string]>; tone: 'a' | 'b' }) {
+  const { t } = useExperience();
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
@@ -52,13 +53,13 @@ function Walk({ people, tone }: { people: Array<[Person, string]>; tone: 'a' | '
       gsap.to(q('.hv-walk-wall'), { xPercent: -8, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, scrub: true } });
       q('.hv-walk-person').forEach((panel) => {
         const name = panel.querySelector('.hv-walk-name');
-        const split = name ? SplitText.create(name, { type: 'chars', mask: 'chars' }) : null;
+        const letters = name ? splitLetters(name) : null;
         const st = { containerAnimation: move, trigger: panel, start: 'left 72%', toggleActions: 'play none none reverse' } as const;
         const tl = gsap.timeline({ scrollTrigger: st });
         tl.fromTo(panel.querySelector('.hv-jharokha-img'), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'ceremony' })
           .from(panel.querySelector('.hv-jharokha-line'), { autoAlpha: 0, y: 30, duration: 1 }, 0)
           .from(panel.querySelectorAll('.hv-walk-ladi'), { yPercent: -100, duration: 1.4, ease: 'elastic.out(1, 0.5)', stagger: 0.08 }, 0.2);
-        if (split) tl.from(split.chars, { yPercent: 110, stagger: 0.05, duration: 1 }, 0.35);
+        if (letters) tl.from(letters, { yPercent: 110, stagger: 0.05, duration: 1 }, 0.35);
         tl.from(panel.querySelectorAll('.hv-walk-copy > :not(.hv-walk-name)'), { autoAlpha: 0, y: 18, stagger: 0.1, duration: 0.8 }, 0.6);
       });
       gsap.from(q('.hv-walk-intro > *'), { autoAlpha: 0, y: 30, stagger: 0.12, duration: 1, scrollTrigger: { trigger: root.current, start: 'top 70%', once: true } });
@@ -73,10 +74,10 @@ function Walk({ people, tone }: { people: Array<[Person, string]>; tone: 'a' | '
       <div className="hv-walk-track" ref={track}>
         <div className="hv-walk-panel hv-walk-intro">
           <LotusFlourish className="sec-flourish" />
-          <h2 className="sec-title">Meet the couple</h2>
-          <p className="sec-sub">Two families, one courtyard, and a lifetime of stories.</p>
+          <h2 className="sec-title">{t('Meet the couple')}</h2>
+          <p className="sec-sub">{t('Two families, one courtyard, and a lifetime of stories.')}</p>
           <p className="hv-walk-hint" aria-hidden>
-            Keep scrolling <InfoGlyph icon="right" className="icon" />
+            {t('Keep scrolling')} <InfoGlyph icon="right" className="icon" />
           </p>
         </div>
         {people.map(([p, role], i) => (
@@ -89,8 +90,8 @@ function Walk({ people, tone }: { people: Array<[Person, string]>; tone: 'a' | '
               </HaveliFrame>
             </div>
             <div className="hv-walk-copy">
-              <p className="hv-walk-role">{role}</p>
-              <h3 className="hv-walk-name">{p.name || role}</h3>
+              <p className="hv-walk-role">{t(role)}</p>
+              <h3 className="hv-walk-name">{p.name || t(role)}</h3>
               {p.fullName && p.fullName !== p.name && <p className="hv-walk-full">{p.fullName}</p>}
               {p.parents && <p className="hv-walk-parents">{p.parents}</p>}
               {p.about && <p className="hv-walk-about">{p.about}</p>}

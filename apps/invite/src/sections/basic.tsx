@@ -36,7 +36,7 @@ export function Blessing({ tone }: SectionProps) {
 }
 
 export function Invite({ tone }: SectionProps) {
-  const { content, guest, names, joiner } = useExperience();
+  const { t, content, guest, names, joiner } = useExperience();
   const { hosts, line, closing } = content.invite;
   const { bride, groom, order } = content.couple;
   const [first, second] = order === 'bride-first' ? [bride, groom] : [groom, bride];
@@ -46,7 +46,7 @@ export function Invite({ tone }: SectionProps) {
       <div className="inv">
         {guest && (
           <p className="inv-dear" data-reveal="rise">
-            Dear {guest.name},
+            {t('Dear {name},', { name: guest.name })}
           </p>
         )}
         {guest?.personalMessage && (
@@ -124,12 +124,12 @@ export function PersonCard({ person, fallback }: { person: Person; fallback: str
 }
 
 export function Couple({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const { bride, groom, order } = content.couple;
-  const people = order === 'bride-first' ? [[bride, 'Bride'], [groom, 'Groom']] as const : [[groom, 'Groom'], [bride, 'Bride']] as const;
+  const people = order === 'bride-first' ? [[bride, t('Bride')], [groom, t('Groom')]] as const : [[groom, t('Groom')], [bride, t('Bride')]] as const;
   return (
     <Section id="couple" tone={tone}>
-      <SectionHead title={DEFAULT_TITLES.couple} />
+      <SectionHead title={t(DEFAULT_TITLES.couple)} />
       <div className="couple">
         <PersonCard person={people[0][0]} fallback={people[0][1]} />
         <div className="couple-amp" aria-hidden data-reveal="zoom">
@@ -142,21 +142,21 @@ export function Couple({ tone }: SectionProps) {
 }
 
 export function Families({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const { families, couple } = content;
   const sides =
     couple.order === 'bride-first'
       ? [
-          { key: 'bride', title: families.bride.title || `${couple.bride.name || 'Bride'}'s family`, members: families.bride.members },
-          { key: 'groom', title: families.groom.title || `${couple.groom.name || 'Groom'}'s family`, members: families.groom.members },
+          { key: 'bride', title: families.bride.title || t("{name}'s family", { name: couple.bride.name || t('Bride') }), members: families.bride.members },
+          { key: 'groom', title: families.groom.title || t("{name}'s family", { name: couple.groom.name || t('Groom') }), members: families.groom.members },
         ]
       : [
-          { key: 'groom', title: families.groom.title || `${couple.groom.name || 'Groom'}'s family`, members: families.groom.members },
-          { key: 'bride', title: families.bride.title || `${couple.bride.name || 'Bride'}'s family`, members: families.bride.members },
+          { key: 'groom', title: families.groom.title || t("{name}'s family", { name: couple.groom.name || t('Groom') }), members: families.groom.members },
+          { key: 'bride', title: families.bride.title || t("{name}'s family", { name: couple.bride.name || t('Bride') }), members: families.bride.members },
         ];
   return (
     <Section id="families" tone={tone}>
-      <SectionHead title={families.title || DEFAULT_TITLES.families} />
+      <SectionHead title={families.title || t(DEFAULT_TITLES.families)} />
       <div className="fam">
         {sides
           .filter((s) => s.members.trim())
@@ -178,11 +178,11 @@ export function Families({ tone }: SectionProps) {
 }
 
 export function Story({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const { Frame } = useTheme();
   return (
     <Section id="story" tone={tone}>
-      <SectionHead title={content.story.title || DEFAULT_TITLES.story} />
+      <SectionHead title={content.story.title || t(DEFAULT_TITLES.story)} />
       <ol className="story">
         {content.story.items.map((item, i) => (
           <li className="story-item" key={i} data-side={i % 2 ? 'right' : 'left'}>
@@ -206,11 +206,11 @@ export function Story({ tone }: SectionProps) {
 }
 
 export function Info({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const { info, contacts } = content;
   return (
     <Section id="info" tone={tone}>
-      <SectionHead title={info.title || DEFAULT_TITLES.info} />
+      <SectionHead title={info.title || t(DEFAULT_TITLES.info)} />
       {info.items.length > 0 && (
         <ul className="info" data-stagger="0.08">
           {info.items.map((item, i) => (
@@ -223,7 +223,7 @@ export function Info({ tone }: SectionProps) {
                 {item.text && <p className="info-text">{item.text}</p>}
                 {item.link && (
                   <a className="link" href={item.link} target="_blank" rel="noreferrer">
-                    {linkLabel(item.link)}
+                    {t(linkLabel(item.link))}
                   </a>
                 )}
               </div>
@@ -234,7 +234,7 @@ export function Info({ tone }: SectionProps) {
       {contacts.length > 0 && (
         <div className="contacts">
           <h3 className="contacts-title" data-reveal="fade">
-            Need help? Call us
+            {t('Need help? Call us')}
           </h3>
           <ul className="contacts-list" data-stagger="0.1">
             {contacts.map((c, i) => (
@@ -245,11 +245,11 @@ export function Info({ tone }: SectionProps) {
                 </div>
                 {c.phone && (
                   <span className="btn-row">
-                    <a className="btn btn-sm" href={telLink(c.phone)} aria-label={`Call ${c.name}`}>
+                    <a className="btn btn-sm" href={telLink(c.phone)} aria-label={t('Call {name}', { name: c.name })}>
                       <InfoGlyph icon="phone" />
-                      Call
+                      {t('Call')}
                     </a>
-                    <a className="btn btn-ghost btn-sm" href={whatsappLink(c.phone, 'Namaste! ')} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${c.name}`}>
+                    <a className="btn btn-ghost btn-sm" href={whatsappLink(c.phone, t('Namaste! '))} target="_blank" rel="noreferrer" aria-label={t('WhatsApp {name}', { name: c.name })}>
                       <InfoGlyph icon="whatsapp" />
                     </a>
                   </span>
@@ -270,13 +270,15 @@ function linkLabel(url: string): string {
 }
 
 export function Footer({ tone }: SectionProps) {
-  const { content, names } = useExperience();
+  const { t, content, names } = useExperience();
   const { footer, branding } = content;
   const mono = branding.monogram || `${names[0].charAt(0)}${names[1].charAt(0)}`;
+  // The brand stays a link; its place in the sentence depends on the language.
+  const [madeBefore, madeAfter] = t('Made with {brand}').split('{brand}');
   return (
     <Section id="footer" tone={tone} className="foot" narrow>
       {branding.logo?.url ? (
-        <Img media={branding.logo} alt="Logo" className="foot-logo" data-reveal="zoom" />
+        <Img media={branding.logo} alt={t('Logo')} className="foot-logo" data-reveal="zoom" />
       ) : (
         <div className="foot-monogram" data-reveal="zoom">
           {mono}
@@ -298,7 +300,9 @@ export function Footer({ tone }: SectionProps) {
         </p>
       )}
       <p className="foot-made">
-        Made with <a href="/">Nimantran</a>
+        {madeBefore}
+        <a href="/">Nimantran</a>
+        {madeAfter}
       </p>
     </Section>
   );

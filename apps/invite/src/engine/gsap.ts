@@ -19,4 +19,14 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Scripts whose letters join (Indic, Arabic): cutting them into single letters breaks their shapes. */
+export const JOINED_SCRIPT = /[\u0600-\u06FF\u0900-\u0DFF]/;
+
+/** Splits a name for a letter-by-letter entrance; joined scripts split by word instead. */
+export function splitLetters(el: Element): Element[] {
+  const joined = JOINED_SCRIPT.test(el.textContent ?? '');
+  const split = SplitText.create(el, joined ? { type: 'words', mask: 'words' } : { type: 'chars', mask: 'chars' });
+  return joined ? split.words : split.chars;
+}
+
 export { gsap, ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin, useGSAP };

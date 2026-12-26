@@ -1,9 +1,21 @@
-import { coupleNames, mainEvent, type InvitationContent, type InvitationEvent } from './content.js';
+import { coupleNames, mainEvent, type InvitationContent, type InvitationEvent, type Lang } from './content.js';
+import { localizeContent } from './i18n.js';
 
 /* ─────────────────────────── Dates & times ─────────────────────────── */
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS: Record<Lang, string[]> = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  gu: ['જાન્યુઆરી', 'ફેબ્રુઆરી', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઑગસ્ટ', 'સપ્ટેમ્બર', 'ઑક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'],
+};
+const MONTHS_SHORT: Record<Lang, string[]> = {
+  en: MONTHS.en.map((m) => m.slice(0, 3)),
+  gu: ['જાન્યુ.', 'ફેબ્રુ.', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઑગ.', 'સપ્ટે.', 'ઑક્ટો.', 'નવે.', 'ડિસે.'],
+};
+const DAYS: Record<Lang, string[]> = {
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  gu: ['રવિવાર', 'સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'],
+};
+const TBA: Record<Lang, string> = { en: 'Date to be announced', gu: 'તારીખ જલદી જણાવીશું' };
 
 export function parseIsoDate(iso: string): { y: number; m: number; d: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
@@ -15,54 +27,63 @@ export function parseIsoDate(iso: string): { y: number; m: number; d: number } |
   return { y, m, d };
 }
 
-function weekday(y: number, m: number, d: number): string {
-  return DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!;
+function weekday(y: number, m: number, d: number, lang: Lang): string {
+  return DAYS[lang][new Date(Date.UTC(y, m - 1, d)).getUTCDay()]!;
 }
 
-/** "Sunday, 14 February 2027" */
-export function formatLongDate(iso: string): string {
+/** "Sunday, 14 February 2027" · "રવિવાર, 14 ફેબ્રુઆરી 2027" */
+export function formatLongDate(iso: string, lang: Lang = 'en'): string {
   const p = parseIsoDate(iso);
-  if (!p) return 'Date to be announced';
-  return `${weekday(p.y, p.m, p.d)}, ${p.d} ${MONTHS[p.m - 1]} ${p.y}`;
+  if (!p) return TBA[lang];
+  return `${weekday(p.y, p.m, p.d, lang)}, ${p.d} ${MONTHS[lang][p.m - 1]} ${p.y}`;
 }
 
 /** "14 Feb 2027" */
-export function formatShortDate(iso: string): string {
+export function formatShortDate(iso: string, lang: Lang = 'en'): string {
   const p = parseIsoDate(iso);
   if (!p) return '';
-  return `${p.d} ${MONTHS[p.m - 1]!.slice(0, 3)} ${p.y}`;
+  return `${p.d} ${MONTHS_SHORT[lang][p.m - 1]} ${p.y}`;
 }
 
 /** Parts for big date displays. */
-export function dateParts(iso: string) {
+export function dateParts(iso: string, lang: Lang = 'en') {
   const p = parseIsoDate(iso);
   if (!p) return null;
   return {
     day: String(p.d).padStart(2, '0'),
-    month: MONTHS[p.m - 1]!,
-    monthShort: MONTHS[p.m - 1]!.slice(0, 3),
+    month: MONTHS[lang][p.m - 1]!,
+    monthShort: MONTHS_SHORT[lang][p.m - 1]!,
     monthNum: String(p.m).padStart(2, '0'),
     year: String(p.y),
-    weekday: weekday(p.y, p.m, p.d),
+    weekday: weekday(p.y, p.m, p.d, lang),
   };
 }
 
-/** "7:30 pm" from "19:30". */
-export function formatTime(hhmm: string): string {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
-  if (!match) return '';
-  let h = Number(match[1]);
-  const m = match[2];
-  const suffix = h >= 12 ? 'pm' : 'am';
-  h = h % 12 || 12;
-  return m === '00' ? `${h} ${suffix}` : `${h}:${m} ${suffix}`;
+/** Gujarati says the part of the day before the time: "સાંજે 7:30". */
+function guDayPart(h: number): string {
+  if (h >= 4 && h < 12) return 'સવારે';
+  if (h >= 12 && h < 16) return 'બપોરે';
+  if (h >= 16 && h < 20) return 'સાંજે';
+  return 'રાત્રે';
 }
 
-export function formatTimeRange(start: string, end: string): string {
-  const a = formatTime(start);
-  const b = formatTime(end);
+/** "7:30 pm" from "19:30" · "સાંજે 7:30". */
+export function formatTime(hhmm: string, lang: Lang = 'en'): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+  if (!match) return '';
+  const h24 = Number(match[1]);
+  const m = match[2];
+  const h = h24 % 12 || 12;
+  const clock = m === '00' ? `${h}` : `${h}:${m}`;
+  if (lang === 'gu') return `${guDayPart(h24)} ${clock}`;
+  return `${clock} ${h24 >= 12 ? 'pm' : 'am'}`;
+}
+
+export function formatTimeRange(start: string, end: string, lang: Lang = 'en'): string {
+  const a = formatTime(start, lang);
+  const b = formatTime(end, lang);
   if (a && b) return `${a} – ${b}`;
-  if (a) return `${a} onwards`;
+  if (a) return lang === 'gu' ? `${a} થી` : `${a} onwards`;
   return '';
 }
 
@@ -177,22 +198,29 @@ export function inviteUrl(siteUrl: string, slug: string, code?: string | null): 
 export const DEFAULT_WHATSAPP_TEMPLATE =
   'Namaste {name} 🙏\n\nWith great joy we invite you to the wedding of {couple}.\n\n📅 {date}\n\nPlease open your invitation and let us know if you can join us:\n{link}\n\nWith love,\n{hosts}';
 
+export const DEFAULT_WHATSAPP_TEMPLATE_GU =
+  'નમસ્તે {name} 🙏\n\nઅમારા આંગણે શુભ પ્રસંગ છે. {couple} ના શુભ લગ્નમાં આપને સહપરિવાર પધારવા અમારું હાર્દિક આમંત્રણ છે.\n\n📅 {date}\n\nઆમંત્રણ ખોલીને આપ પધારશો કે નહીં તે જરૂર જણાવશો:\n{link}\n\nસ્નેહસહ,\n{hosts}';
+
+export const DEFAULT_WHATSAPP_TEMPLATES: Record<Lang, string> = { en: DEFAULT_WHATSAPP_TEMPLATE, gu: DEFAULT_WHATSAPP_TEMPLATE_GU };
+
 export function fillTemplate(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => vars[key] ?? '');
 }
 
 export function whatsappMessage(
   content: InvitationContent,
-  opts: { guestName: string; link: string; template?: string },
+  opts: { guestName: string; link: string; template?: string; lang?: Lang },
 ): string {
-  const [a, b] = coupleNames(content);
-  const main = mainEvent(content);
-  return fillTemplate(opts.template || DEFAULT_WHATSAPP_TEMPLATE, {
+  const lang = opts.lang ?? 'en';
+  const c = localizeContent(content, lang);
+  const [a, b] = coupleNames(c);
+  const main = mainEvent(c);
+  return fillTemplate(opts.template || DEFAULT_WHATSAPP_TEMPLATES[lang], {
     name: opts.guestName,
     couple: `${a} & ${b}`,
-    date: main?.date ? formatLongDate(main.date) : '',
+    date: main?.date ? formatLongDate(main.date, lang) : '',
     link: opts.link,
-    hosts: content.invite.hosts || content.footer.signoff || `${a} & ${b}`,
+    hosts: c.invite.hosts || c.footer.signoff || `${a} & ${b}`,
   });
 }
 

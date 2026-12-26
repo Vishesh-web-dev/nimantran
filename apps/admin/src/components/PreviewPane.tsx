@@ -6,7 +6,8 @@ import { useEditor } from '../editor/EditorContext';
 import { Button } from './ui/Button';
 
 export function PreviewPane() {
-  const { openFullPreview } = useEditor();
+  const { openFullPreview, previewLang, setPreviewLang, draft } = useEditor();
+  const shownLang = previewLang ?? draft.i18n.defaultLang;
   const [mode, setMode] = useState<'phone' | 'desktop'>('phone');
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.7);
@@ -26,7 +27,7 @@ export function PreviewPane() {
 
   return (
     <div className="flex h-full flex-col gap-3 p-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex rounded-full bg-ink/6 p-0.5" role="group" aria-label="Preview size">
           {([['phone', Smartphone, 'Phone'], ['desktop', Monitor, 'Desktop']] as const).map(([m, Icon, label]) => (
             <button
@@ -40,6 +41,23 @@ export function PreviewPane() {
               )}
             >
               <Icon className="size-3.5" aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex rounded-full bg-ink/6 p-0.5" role="group" aria-label="Preview language">
+          {([['en', 'English'], ['gu', 'ગુજરાતી']] as const).map(([l, label]) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={shownLang === l}
+              onClick={() => setPreviewLang(l === draft.i18n.defaultLang ? null : l)}
+              className={cn(
+                'rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors',
+                shownLang === l ? 'bg-surface shadow-sm' : 'text-muted hover:text-ink',
+              )}
+            >
+              {label}
             </button>
           ))}
         </div>

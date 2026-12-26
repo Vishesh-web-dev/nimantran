@@ -1,4 +1,4 @@
-import { normalizeContent, PREVIEW_CONTENT, PREVIEW_READY, isPreviewMessage, type InvitationContent, type PublicGuest, type SectionKey } from '@nimantran/shared';
+import { normalizeContent, PREVIEW_CONTENT, PREVIEW_READY, isPreviewMessage, type InvitationContent, type Lang, type PublicGuest, type SectionKey } from '@nimantran/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { simulatedActions } from '../experience/actions';
 import { PageLoader } from '../experience/PageStates';
@@ -15,6 +15,7 @@ export function PreviewPage() {
   const [guest, setGuest] = useState<PublicGuest | null>(null);
   const [skipIntro, setSkipIntro] = useState(true);
   const [scrollTo, setScrollTo] = useState<SectionKey | null>(null);
+  const [lang, setLang] = useState<Lang | undefined>(undefined);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -23,6 +24,7 @@ export function PreviewPage() {
       setGuest(e.data.guest ?? null);
       setSkipIntro(e.data.skipIntro ?? true);
       setScrollTo(e.data.scrollTo ?? null);
+      setLang(e.data.lang);
     };
     window.addEventListener('message', onMessage);
     const host = window.parent !== window ? window.parent : window.opener;
@@ -32,8 +34,8 @@ export function PreviewPage() {
   }, []);
 
   const input = useMemo(
-    () => content && { mode: 'preview' as const, slug: 'preview', content, guest, actions: simulatedActions },
-    [content, guest],
+    () => content && { mode: 'preview' as const, slug: 'preview', content, guest, lang, actions: simulatedActions },
+    [content, guest, lang],
   );
 
   if (!input) return <PageLoader label="Waiting for the editor" />;

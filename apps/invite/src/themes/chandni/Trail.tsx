@@ -15,7 +15,7 @@ interface Trail {
 
 /** Events as stars on a constellation: the trail between them draws as you scroll. */
 export function ChandniTrail({ tone }: SectionProps) {
-  const { events } = useExperience();
+  const { t, lang, events } = useExperience();
   const list = useRef<HTMLOListElement>(null);
   const line = useRef<SVGPathElement>(null);
   const [trail, setTrail] = useState<Trail | null>(null);
@@ -83,7 +83,7 @@ export function ChandniTrail({ tone }: SectionProps) {
 
   return (
     <Section id="events" tone={tone} className="cn-events">
-      <SectionHead title={DEFAULT_TITLES.events} sub="Follow the stars from one celebration to the next." />
+      <SectionHead title={t(DEFAULT_TITLES.events)} sub={t('Follow the stars from one celebration to the next.')} />
       <ol className="cn-trail" ref={list}>
         {trail && d && (
           <svg className="cn-trail-svg" width={trail.w} height={trail.h} viewBox={`0 0 ${trail.w} ${trail.h}`} aria-hidden focusable="false">
@@ -113,7 +113,7 @@ export function ChandniTrail({ tone }: SectionProps) {
                   </span>
                   <div>
                     <h3 className="cn-card-name">{e.name}</h3>
-                    <p className="cn-card-when">{eventWhen(e)}</p>
+                    <p className="cn-card-when">{eventWhen(e, lang)}</p>
                   </div>
                 </div>
                 {(e.venueName || e.address) && (

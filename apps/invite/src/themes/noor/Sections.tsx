@@ -16,10 +16,10 @@ const CAP_LINE2 = archLine(274, 200, { x: 13, y: 13, spring: 184 });
 
 /** Events as a colonnade of mihrab arches, each with a lantern hanging inside. */
 export function NoorEvents({ tone }: SectionProps) {
-  const { events } = useExperience();
+  const { t, lang, events } = useExperience();
   return (
     <Section id="events" tone={tone} className="nr-events">
-      <SectionHead title={DEFAULT_TITLES.events} sub="Each ceremony has its own evening. Here is when and where." />
+      <SectionHead title={t(DEFAULT_TITLES.events)} sub={t('Each ceremony has its own evening. Here is when and where.')} />
       <ul className="nr-colonnade" data-count={events.length} data-many={events.length > 3 ? '' : undefined}>
         {events.map((e, i) => (
           <li className="nr-ev-li" key={e.id} data-reveal="rise" data-delay={String(Math.min(i, 2) * 0.12)}>
@@ -42,7 +42,7 @@ export function NoorEvents({ tone }: SectionProps) {
                   <EventGlyph icon={e.icon} />
                 </span>
                 <h3 className="nr-ev-name">{e.name}</h3>
-                <p className="nr-ev-when">{eventWhen(e)}</p>
+                <p className="nr-ev-when">{eventWhen(e, lang)}</p>
                 {e.image?.url && (
                   <div className="nr-ev-img">
                     <Img media={e.image} alt={e.name} />
@@ -81,12 +81,12 @@ const GAL_MASK = archMask(300, 420, { spring: 250 });
 
 /** Arch-shaped masonry; each photo sits in a thin gold arch. */
 export function NoorGallery({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const slides = content.gallery.items;
   const box = useLightbox(slides);
   return (
     <Section id="gallery" tone={tone} className="nr-gallery">
-      <SectionHead title={content.gallery.title || DEFAULT_TITLES.gallery} sub={content.gallery.subtitle} />
+      <SectionHead title={content.gallery.title || t(DEFAULT_TITLES.gallery)} sub={content.gallery.subtitle} />
       <div className="nr-gal" style={{ '--nr-arch-mask': GAL_MASK } as CSSProperties}>
         {slides.map((s, i) => (
           <button
@@ -97,7 +97,7 @@ export function NoorGallery({ tone }: SectionProps) {
             onClick={() => box.show(i)}
             data-reveal="rise"
             data-delay={String((i % 3) * 0.08)}
-            aria-label={s.caption ? `Open photo: ${s.caption}` : `Open photo ${i + 1}`}
+            aria-label={s.caption ? t('Open photo: {caption}', { caption: s.caption }) : t('Open photo {n}', { n: i + 1 })}
           >
             <span className="nr-gal-inner">
               <Img media={s.media} alt={s.caption} />

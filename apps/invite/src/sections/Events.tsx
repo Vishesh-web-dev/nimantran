@@ -1,32 +1,34 @@
-import { directionsUrl, formatLongDate, formatTimeRange, mapEmbedUrl, type InvitationEvent } from '@nimantran/shared';
+import { directionsUrl, formatLongDate, formatTimeRange, mapEmbedUrl, type InvitationEvent, type Lang } from '@nimantran/shared';
 import { useState } from 'react';
 import { useExperience, type SectionProps } from '../experience/context';
 import { Img } from '../lib/media';
 import { EventGlyph, InfoGlyph } from '../ornaments/icons';
 import { CalendarButton, DEFAULT_TITLES, Section, SectionHead } from './kit';
 
-export function eventWhen(e: InvitationEvent): string {
-  const time = formatTimeRange(e.startTime, e.endTime);
-  return [e.date ? formatLongDate(e.date) : 'Date to be announced', time].filter(Boolean).join(' · ');
+export function eventWhen(e: InvitationEvent, lang: Lang): string {
+  const time = formatTimeRange(e.startTime, e.endTime, lang);
+  // An empty date formats as "to be announced" in the right language.
+  return [formatLongDate(e.date, lang), time].filter(Boolean).join(' · ');
 }
 
 /** Small label for invite-only events: "Just for you" to the guest, "Invite only" in the editor. */
 export function PrivateTag({ event }: { event: InvitationEvent }) {
-  const { mode, guest } = useExperience();
+  const { t, mode, guest } = useExperience();
   if (event.visibility !== 'private') return null;
-  if (mode === 'preview') return <span className="chip ev-private">Invite only</span>;
-  if (guest) return <span className="chip ev-private">Just for you</span>;
+  if (mode === 'preview') return <span className="chip ev-private">{t('Invite only')}</span>;
+  if (guest) return <span className="chip ev-private">{t('Just for you')}</span>;
   return null;
 }
 
 export function EventActions({ event }: { event: InvitationEvent }) {
+  const { t } = useExperience();
   const hasPlace = Boolean(event.address || event.venueName || event.mapUrl);
   return (
     <div className="ev-actions btn-row">
       {hasPlace && (
         <a className="btn btn-sm" href={directionsUrl(event)} target="_blank" rel="noreferrer">
           <InfoGlyph icon="map" />
-          Directions
+          {t('Directions')}
         </a>
       )}
       <CalendarButton event={event} />
@@ -35,6 +37,7 @@ export function EventActions({ event }: { event: InvitationEvent }) {
 }
 
 export function EventCard({ event }: { event: InvitationEvent }) {
+  const { lang } = useExperience();
   return (
     <article className="ev" data-reveal="rise">
       <PrivateTag event={event} />
@@ -50,7 +53,7 @@ export function EventCard({ event }: { event: InvitationEvent }) {
           </span>
           <div>
             <h3 className="ev-name">{event.name}</h3>
-            <p className="ev-when">{eventWhen(event)}</p>
+            <p className="ev-when">{eventWhen(event, lang)}</p>
           </div>
         </div>
         <div className="ev-meta">
@@ -79,10 +82,10 @@ export function EventCard({ event }: { event: InvitationEvent }) {
 }
 
 export function Events({ tone }: SectionProps) {
-  const { events } = useExperience();
+  const { t, events } = useExperience();
   return (
     <Section id="events" tone={tone}>
-      <SectionHead title={DEFAULT_TITLES.events} />
+      <SectionHead title={t(DEFAULT_TITLES.events)} />
       <div className="ev-list">
         {events.map((e) => (
           <EventCard key={e.id} event={e} />
@@ -98,13 +101,14 @@ export function venueEvent(events: InvitationEvent[], id: string): InvitationEve
 
 /** Google Maps embed. On touch screens a light shield stops the map from hijacking page scrolls until tapped. */
 export function MapEmbed({ event }: { event: InvitationEvent }) {
+  const { t } = useExperience();
   const [active, setActive] = useState(false);
   return (
     <div className="venue-map">
-      <iframe title={`Map of ${event.venueName || event.address}`} src={mapEmbedUrl(event)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+      <iframe title={t('Map of {place}', { place: event.venueName || event.address })} src={mapEmbedUrl(event)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
       {!active && (
         <button type="button" className="map-shield" onClick={() => setActive(true)}>
-          <span className="chip">Tap to move the map</span>
+          <span className="chip">{t('Tap to move the map')}</span>
         </button>
       )}
     </div>
@@ -112,12 +116,12 @@ export function MapEmbed({ event }: { event: InvitationEvent }) {
 }
 
 export function Venue({ tone }: SectionProps) {
-  const { content, events } = useExperience();
+  const { t, content, events } = useExperience();
   const event = venueEvent(events, content.venue.eventId);
   if (!event) return null;
   return (
     <Section id="venue" tone={tone}>
-      <SectionHead title={content.venue.title || DEFAULT_TITLES.venue} />
+      <SectionHead title={content.venue.title || t(DEFAULT_TITLES.venue)} />
       <div className="venue-grid">
         <div data-reveal="clip-up">
           <MapEmbed event={event} />
@@ -129,7 +133,7 @@ export function Venue({ tone }: SectionProps) {
           <div className="btn-row">
             <a className="btn" href={directionsUrl(event)} target="_blank" rel="noreferrer">
               <InfoGlyph icon="map" />
-              Get directions
+              {t('Get directions')}
             </a>
           </div>
         </div>

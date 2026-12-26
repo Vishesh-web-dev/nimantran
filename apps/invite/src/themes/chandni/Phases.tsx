@@ -22,14 +22,14 @@ function Ring({ value, max, label, n }: { value: number; max: number; label: str
 
 /** Countdown styled as the moon that will hang over the wedding night. */
 export function ChandniCountdown({ tone }: SectionProps) {
-  const { content, main } = useExperience();
+  const { t, lang, content, main } = useExperience();
   const target = main ? eventStartMs(main) : null;
   const left = useCountdown(target);
   if (!main) return null;
   const phase = moonPhaseOf(main.date);
   return (
     <Section id="countdown" tone={tone} className="cn-count">
-      <SectionHead title={content.countdown.title || DEFAULT_TITLES.countdown} />
+      <SectionHead title={content.countdown.title || t(DEFAULT_TITLES.countdown)} />
       {phase !== null && (
         <div className="cn-count-moon" data-reveal="zoom">
           <span className="cn-count-halo" aria-hidden />
@@ -37,23 +37,23 @@ export function ChandniCountdown({ tone }: SectionProps) {
         </div>
       )}
       <p className="cn-count-date" data-reveal="fade">
-        {main.name} · {formatLongDate(main.date)}
-        {main.startTime ? `, ${formatTime(main.startTime)}` : ''}
+        {main.name} · {formatLongDate(main.date, lang)}
+        {main.startTime ? `, ${formatTime(main.startTime, lang)}` : ''}
       </p>
       {phase !== null && (
         <p className="cn-count-note" data-reveal="fade">
-          The moon will be a {moonPhaseName(phase)} that night.
+          {t('The moon will be a {phase} that night.', { phase: t(moonPhaseName(phase)) })}
         </p>
       )}
       {left && !left.done ? (
         <div className="cn-rings" role="timer" aria-live="off" data-stagger="0.1">
-          <Ring value={left.days} max={100} n={left.days} label={left.days === 1 ? 'day' : 'days'} />
-          <Ring value={left.hours} max={24} n={left.hours} label={left.hours === 1 ? 'hour' : 'hours'} />
-          <Ring value={left.minutes} max={60} n={left.minutes} label="minutes" />
-          <Ring value={left.seconds} max={60} n={left.seconds} label="seconds" />
+          <Ring value={left.days} max={100} n={left.days} label={left.days === 1 ? t('day') : t('days')} />
+          <Ring value={left.hours} max={24} n={left.hours} label={left.hours === 1 ? t('hour') : t('hours')} />
+          <Ring value={left.minutes} max={60} n={left.minutes} label={t('minutes')} />
+          <Ring value={left.seconds} max={60} n={left.seconds} label={t('seconds')} />
         </div>
       ) : (
-        <p className="cd-done">The celebrations have begun.</p>
+        <p className="cd-done">{t('The celebrations have begun.')}</p>
       )}
       {left && !left.done && (
         <div className="cd-actions btn-row center" data-reveal="fade">

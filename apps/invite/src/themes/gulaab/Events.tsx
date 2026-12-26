@@ -7,14 +7,14 @@ import { DEFAULT_TITLES, Section, SectionHead } from '../../sections/kit';
 
 /** Events as an editorial schedule: big date numerals, hairline rules, columns on wide screens. */
 export function GulaabEvents({ tone }: SectionProps) {
-  const { events, content } = useExperience();
+  const { t, lang, events, content } = useExperience();
   return (
     <Section id="events" tone={tone} className="gl-sched-sec">
-      <SectionHead title={DEFAULT_TITLES.events} sub={content.kind === 'general' ? '' : undefined} />
+      <SectionHead title={t(DEFAULT_TITLES.events)} sub={content.kind === 'general' ? '' : undefined} />
       <ol className="gl-sched">
         {events.map((e) => {
-          const p = e.date ? dateParts(e.date) : null;
-          const time = formatTimeRange(e.startTime, e.endTime);
+          const p = e.date ? dateParts(e.date, lang) : null;
+          const time = formatTimeRange(e.startTime, e.endTime, lang);
           return (
             <li className="gl-ev" key={e.id} data-reveal="rise">
               <div className="gl-ev-date">
@@ -41,7 +41,7 @@ export function GulaabEvents({ tone }: SectionProps) {
                   <h3 className="gl-ev-name">{e.name}</h3>
                   <PrivateTag event={e} />
                 </div>
-                <p className="gl-ev-when">{eventWhen(e)}</p>
+                <p className="gl-ev-when">{eventWhen(e, lang)}</p>
                 {e.description && <p className="gl-ev-desc">{e.description}</p>}
                 {e.dressCode && (
                   <p className="gl-ev-dress">

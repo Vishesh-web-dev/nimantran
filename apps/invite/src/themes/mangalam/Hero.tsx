@@ -1,6 +1,6 @@
 import { dateParts } from '@nimantran/shared';
 import { useRef, type CSSProperties } from 'react';
-import { gsap, prefersReducedMotion, SplitText, useGSAP } from '../../engine/gsap';
+import { gsap, prefersReducedMotion, splitLetters, useGSAP } from '../../engine/gsap';
 import { useExperience } from '../../experience/context';
 import { Img } from '../../lib/media';
 import { Ganesha } from '../../ornaments/symbols';
@@ -9,10 +9,10 @@ import { MangalamFrame } from './Frame';
 import { ZARI_H, ZARI_V } from './patterns';
 
 export function MangalamHero() {
-  const { content, names, joiner, opened, main, mode } = useExperience();
+  const { t, lang, content, names, joiner, opened, main, mode } = useExperience();
   const root = useRef<HTMLElement>(null);
   const general = content.kind === 'general' && content.title;
-  const parts = main?.date ? dateParts(main.date) : null;
+  const parts = main?.date ? dateParts(main.date, lang) : null;
   const city = main?.address ? main.address.split(',').map((s) => s.trim()).filter(Boolean).slice(-2, -1)[0] ?? '' : '';
   const place = city || main?.venueName || '';
 
@@ -29,7 +29,7 @@ export function MangalamHero() {
         gsap.set(q('.mg-hero-photo'), { clipPath: 'inset(100% -8% -10% -8%)' });
         return;
       }
-      const split = q('.mg-name').map((el) => SplitText.create(el, { type: 'chars', mask: 'chars' }));
+      const letters = q('.mg-name').flatMap((el) => splitLetters(el));
       const tl = gsap.timeline({ defaults: { ease: 'silk' } });
       tl.to(q('.mg-band'), { clipPath: 'inset(0 0 0% 0)', duration: 1.8, ease: 'ceremony' }, 0)
         .to(q('.mg-band-b'), { clipPath: 'inset(0 0% 0 0)', duration: 1.6, ease: 'ceremony' }, 0.5)
@@ -39,7 +39,7 @@ export function MangalamHero() {
         .from(q('.mg-hero-photo img, .mg-hero-photo video, .mg-hero-photo .mg-hero-fallback'), { scale: 1.3, duration: 2.6 }, 0.2)
         .to(q('.mg-fade'), { autoAlpha: 1, duration: 1.2, stagger: 0.12 }, 0.7)
         .set(q('.mg-name'), { autoAlpha: 1 }, 0.8)
-        .from(split.flatMap((s) => s.chars), { yPercent: 115, rotate: 7, duration: 1.2, stagger: 0.045 }, 0.8)
+        .from(letters, { yPercent: 115, rotate: 7, duration: 1.2, stagger: 0.045 }, 0.8)
         .fromTo(q('.mg-joiner'), { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'back.out(2)' }, 1.2);
 
       gsap.to(q('.mg-hero-photo img'), {
@@ -74,14 +74,14 @@ export function MangalamHero() {
         <BananaFrond className="mg-frond mg-frond-b" />
       </div>
       <div className="mg-hero-inner">
-        <p className="mg-kicker mg-fade">{content.hero.kicker || 'Together with their families'}</p>
+        <p className="mg-kicker mg-fade">{content.hero.kicker || t('Together with their families')}</p>
         <div className="mg-hero-grid">
           <div className="mg-hero-photo">
             <MangalamFrame shape="arch">
               {content.hero.video?.url && mode !== 'preview' ? (
-                <video src={content.hero.video.url} poster={photo?.url} autoPlay muted loop playsInline aria-label={`${names[0]} and ${names[1]}`} />
+                <video src={content.hero.video.url} poster={photo?.url} autoPlay muted loop playsInline aria-label={t('{a} and {b}', { a: names[0], b: names[1] })} />
               ) : photo?.url ? (
-                <Img media={photo} alt={`${names[0]} and ${names[1]}`} eager />
+                <Img media={photo} alt={t('{a} and {b}', { a: names[0], b: names[1] })} eager />
               ) : (
                 <div className="mg-hero-fallback">
                   <Ganesha className="mg-hero-fallback-mark" />

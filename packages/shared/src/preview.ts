@@ -1,4 +1,4 @@
-import type { InvitationContent, SectionKey } from './content.js';
+import type { InvitationContent, Lang, SectionKey } from './content.js';
 import type { PublicGuest } from './api.js';
 
 /**
@@ -25,6 +25,8 @@ export interface PreviewContentMessage {
   skipIntro?: boolean;
   /** Smoothly scroll to a section after rendering (e.g. the one being edited). */
   scrollTo?: SectionKey | null;
+  /** Show the page in this language (default: the invitation's general-link language). */
+  lang?: Lang;
 }
 
 export type PreviewMessage = PreviewReadyMessage | PreviewContentMessage;

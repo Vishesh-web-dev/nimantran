@@ -6,7 +6,7 @@ import { DEFAULT_TITLES, Section, SectionHead } from '../../sections/kit';
 
 /** Editorial timeline: oversized years, a rose-coloured rail that fills as you scroll. */
 export function GulaabStory({ tone }: SectionProps) {
-  const { content } = useExperience();
+  const { t, content } = useExperience();
   const { Frame } = useTheme();
   const list = useRef<HTMLOListElement>(null);
 
@@ -24,7 +24,7 @@ export function GulaabStory({ tone }: SectionProps) {
 
   return (
     <Section id="story" tone={tone} className="gl-story-sec">
-      <SectionHead title={content.story.title || DEFAULT_TITLES.story} />
+      <SectionHead title={content.story.title || t(DEFAULT_TITLES.story)} />
       <ol className="gl-story" ref={list}>
         <span className="gl-rail" aria-hidden>
           <span className="gl-rail-fill" />

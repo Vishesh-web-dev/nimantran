@@ -12,7 +12,7 @@ import { Gopuram, TinyFlame } from './art';
 
 /** Events as palm-leaf manuscripts (olai chuvadi) strung on one cord; they fan open as you scroll. */
 export function MangalamEvents({ tone }: SectionProps) {
-  const { events } = useExperience();
+  const { t, lang, events } = useExperience();
   const list = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -36,7 +36,7 @@ export function MangalamEvents({ tone }: SectionProps) {
 
   return (
     <Section id="events" tone={tone} className="mg-events">
-      <SectionHead title={DEFAULT_TITLES.events} sub="Each ceremony, inscribed for you." />
+      <SectionHead title={t(DEFAULT_TITLES.events)} sub={t('Each ceremony, inscribed for you.')} />
       <div className="mg-olai" ref={list}>
         <span className="mg-cord-top" aria-hidden />
         {events.map((e, i) => (
@@ -54,7 +54,7 @@ export function MangalamEvents({ tone }: SectionProps) {
                   </span>
                   <div>
                     <h3 className="ev-name">{e.name}</h3>
-                    <p className="ev-when">{eventWhen(e)}</p>
+                    <p className="ev-when">{eventWhen(e, lang)}</p>
                   </div>
                 </div>
                 <div className="ev-meta">
@@ -94,24 +94,24 @@ export function MangalamEvents({ tone }: SectionProps) {
 
 /** Countdown cells as temple niches, each with its own small lit flame. */
 export function MangalamCountdown({ tone }: SectionProps) {
-  const { content, main } = useExperience();
+  const { t, lang, content, main } = useExperience();
   const target = main ? eventStartMs(main) : null;
   const left = useCountdown(target);
   if (!main) return null;
   const cells: Array<[number, string]> = left
     ? [
-        [left.days, left.days === 1 ? 'day' : 'days'],
-        [left.hours, left.hours === 1 ? 'hour' : 'hours'],
-        [left.minutes, 'minutes'],
-        [left.seconds, 'seconds'],
+        [left.days, left.days === 1 ? t('day') : t('days')],
+        [left.hours, left.hours === 1 ? t('hour') : t('hours')],
+        [left.minutes, t('minutes')],
+        [left.seconds, t('seconds')],
       ]
     : [];
   return (
     <Section id="countdown" tone={tone} className="cd mg-cd">
-      <SectionHead title={content.countdown.title || DEFAULT_TITLES.countdown} />
+      <SectionHead title={content.countdown.title || t(DEFAULT_TITLES.countdown)} />
       <p className="cd-date" data-reveal="fade">
-        {main.name} · {formatLongDate(main.date)}
-        {main.startTime ? `, ${formatTime(main.startTime)}` : ''}
+        {main.name} · {formatLongDate(main.date, lang)}
+        {main.startTime ? `, ${formatTime(main.startTime, lang)}` : ''}
       </p>
       {left && !left.done ? (
         <div className="cd-grid" data-stagger="0.12" role="timer" aria-live="off">
@@ -124,7 +124,7 @@ export function MangalamCountdown({ tone }: SectionProps) {
           ))}
         </div>
       ) : (
-        <p className="cd-done">The celebrations have begun.</p>
+        <p className="cd-done">{t('The celebrations have begun.')}</p>
       )}
       {left && !left.done && (
         <div className="cd-actions btn-row center" data-reveal="fade">

@@ -144,6 +144,18 @@ export type SectionKey = (typeof SECTION_KEYS)[number];
 export const THEME_IDS = ['haveli', 'chandni', 'mangalam', 'noor', 'gulaab'] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
+/** Languages a guest can read the invitation in. The couple always writes in English. */
+export const LANGS = ['en', 'gu'] as const;
+export type Lang = (typeof LANGS)[number];
+export const LANG_NAMES: Record<Lang, string> = { en: 'English', gu: 'ગુજરાતી' };
+
+/** One translated line. `manual` marks text the couple wrote themselves (never overwritten). */
+export const translationSchema = z.object({
+  text: z.string().max(4000),
+  manual: z.boolean().optional(),
+});
+export type Translation = z.infer<typeof translationSchema>;
+
 export const MUSIC_PRESETS = ['shehnai', 'santoor', 'sitar', 'flute', 'piano'] as const;
 export type MusicPreset = (typeof MUSIC_PRESETS)[number];
 
@@ -288,6 +300,15 @@ export const invitationContentSchema = z.object({
   seo: z
     .object({ title: str(120), description: str(300), image: mediaRefSchema.nullable().default(null) })
     .default({ title: '', description: '', image: null }),
+
+  i18n: z
+    .object({
+      /** Language of the general link. Personal links follow each guest's language. */
+      defaultLang: z.enum(LANGS).default('en'),
+      /** Gujarati text keyed by the English it translates. Filled automatically; the couple can rewrite any line. */
+      gu: z.record(z.string().max(4000), translationSchema).default({}),
+    })
+    .default({ defaultLang: 'en', gu: {} }),
 
   sections: z
     .object({

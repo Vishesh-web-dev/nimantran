@@ -9,7 +9,9 @@ import './chandni.css';
 import type { CSSProperties } from 'react';
 import type { ThemeModule } from '../../experience/context';
 import { CrescentFlourish } from './art';
+import { ChandniCouple } from './Couple';
 import { ChandniFrame } from './Frame';
+import { ChandniGallery } from './Gallery';
 import { ChandniHero } from './Hero';
 import { ChandniIntro } from './Intro';
 import { ChandniCountdown } from './Phases';
@@ -42,7 +44,7 @@ const chandni: ThemeModule = {
   className: 'theme-chandni',
   Intro: ChandniIntro,
   Hero: ChandniHero,
-  sections: { events: ChandniTrail, countdown: ChandniCountdown },
+  sections: { couple: ChandniCouple, events: ChandniTrail, countdown: ChandniCountdown, gallery: ChandniGallery },
   Divider: ChandniDivider,
   Frame: ChandniFrame,
   Flourish: CrescentFlourish,

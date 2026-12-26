@@ -10,7 +10,7 @@ const DOOR_MASK = archMask(ARCH.open.w, ARCH.open.h, { spring: ARCH.open.spring,
 const HINDU = new Set(['ganesha', 'om', 'swastik']);
 
 export function HaveliIntro({ onBegin, onReveal, onDone }: IntroProps) {
-  const { content, guest, names, joiner } = useExperience();
+  const { t, content, guest, names, joiner } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -69,7 +69,7 @@ export function HaveliIntro({ onBegin, onReveal, onDone }: IntroProps) {
   const title = content.kind === 'general' && content.title ? content.title : `${names[0]} ${joiner} ${names[1]}`;
 
   return (
-    <div className="intro hv-intro" ref={root} role="dialog" aria-label="Invitation cover">
+    <div className="intro hv-intro" ref={root} role="dialog" aria-label={t('Invitation cover')}>
       <HaveliDefs />
       <div className="hv-intro-wall" />
       <div className="hv-scene">
@@ -103,13 +103,13 @@ export function HaveliIntro({ onBegin, onReveal, onDone }: IntroProps) {
       </div>
       <div className="hv-intro-copy">
         {hindu && <p className="hv-shubh" lang="hi">॥ शुभ विवाह ॥</p>}
-        <p className="hv-dear">{guest ? `Dear ${guest.name},` : 'You are invited'}</p>
-        <p className="hv-intro-sub">{content.kind === 'general' ? 'to celebrate' : 'to the wedding of'}</p>
+        <p className="hv-dear">{guest ? t('Dear {name},', { name: guest.name }) : t('You are invited')}</p>
+        <p className="hv-intro-sub">{content.kind === 'general' ? t('to celebrate') : t('to the wedding of')}</p>
         <h1 className="hv-intro-names">{title}</h1>
       </div>
       <button type="button" className="hv-open intro-tap" onClick={open}>
         <span className="hv-open-ring" aria-hidden />
-        Open the doors
+        {t('Open the doors')}
       </button>
       <div className="hv-flash" aria-hidden />
     </div>

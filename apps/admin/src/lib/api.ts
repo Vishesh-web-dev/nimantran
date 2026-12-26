@@ -86,6 +86,8 @@ export interface CreateInvitationInput {
 }
 
 export const api = {
+  /** English → Gujarati, same order. */
+  translate: (texts: string[]) => request<{ texts: string[] }>('POST', '/admin/translate', { lang: 'gu', texts }),
   login: (email: string, password: string) =>
     request<LoginResponse>('POST', '/auth/login', { email, password }, false),
   logout: () => request<{ ok: true }>('POST', '/auth/logout'),

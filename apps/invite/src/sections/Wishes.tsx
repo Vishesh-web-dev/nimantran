@@ -4,7 +4,7 @@ import { gsap } from '../engine/gsap';
 import { DEFAULT_TITLES, Section, SectionHead } from './kit';
 
 export function Wishes({ tone }: SectionProps) {
-  const { content, wishes, guest, actions } = useExperience();
+  const { t, content, wishes, guest, actions } = useExperience();
   const [list, setList] = useState(wishes);
   const [shown, setShown] = useState(9);
   const [name, setName] = useState(guest?.name ?? '');
@@ -17,8 +17,8 @@ export function Wishes({ tone }: SectionProps) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!name.trim()) return setError('Please add your name so they know who it is from.');
-    if (message.trim().length < 2) return setError('Write a few words for the couple.');
+    if (!name.trim()) return setError(t('Please add your name so they know who it is from.'));
+    if (message.trim().length < 2) return setError(t('Write a few words for the couple.'));
     setBusy(true);
     try {
       const wish = await actions.wish({ name: name.trim(), message: message.trim(), website: hp || undefined });
@@ -30,7 +30,7 @@ export function Wishes({ tone }: SectionProps) {
         if (el) gsap.from(el, { autoAlpha: 0, y: -24, scale: 0.96, duration: 0.9 });
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'That did not go through. Please try again.');
+      setError(err instanceof Error ? t(err.message) : t('That did not go through. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -38,16 +38,16 @@ export function Wishes({ tone }: SectionProps) {
 
   return (
     <Section id="wishes" tone={tone}>
-      <SectionHead title={content.wishes.title || DEFAULT_TITLES.wishes} sub={content.wishes.note} />
+      <SectionHead title={content.wishes.title || t(DEFAULT_TITLES.wishes)} sub={content.wishes.note} />
       <div className="wishes-form" data-reveal="rise">
         <form className="form" onSubmit={submit} noValidate>
           <label className="field">
-            <span className="field-label">Your name</span>
+            <span className="field-label">{t('Your name')}</span>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
           </label>
           <label className="field">
-            <span className="field-label">Your wish</span>
-            <textarea className="input" value={message} onChange={(e) => { setMessage(e.target.value); setSent(false); }} maxLength={600} placeholder="A blessing, a memory, a little advice…" />
+            <span className="field-label">{t('Your wish')}</span>
+            <textarea className="input" value={message} onChange={(e) => { setMessage(e.target.value); setSent(false); }} maxLength={600} placeholder={t('A blessing, a memory, a little advice…')} />
           </label>
           <label className="hp" aria-hidden>
             Website
@@ -56,7 +56,7 @@ export function Wishes({ tone }: SectionProps) {
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="btn-row">
             <button className="btn" type="submit" disabled={busy}>
-              {busy ? 'Sending…' : sent ? 'Sent with love. Send another' : 'Send your wishes'}
+              {busy ? t('Sending…') : sent ? t('Sent with love. Send another') : t('Send your wishes')}
             </button>
           </div>
         </form>
@@ -74,7 +74,7 @@ export function Wishes({ tone }: SectionProps) {
           {list.length > shown && (
             <div className="wish-more">
               <button type="button" className="btn btn-ghost" onClick={() => setShown((n) => n + 12)}>
-                Show more wishes
+                {t('Show more wishes')}
               </button>
             </div>
           )}

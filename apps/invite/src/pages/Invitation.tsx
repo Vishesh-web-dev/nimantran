@@ -1,6 +1,6 @@
-import { normalizeContent, type PublicInvitation } from '@nimantran/shared';
+import { normalizeContent, type Lang, type PublicInvitation } from '@nimantran/shared';
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { liveActions } from '../experience/actions';
 import { PageLoader, PageMessage } from '../experience/PageStates';
 import { ThemedExperience } from '../experience/ThemedExperience';
@@ -8,6 +8,10 @@ import { ApiError, fetchInvitation, recordVisit } from '../lib/api';
 
 export function InvitationPage() {
   const { slug = '', code } = useParams();
+  // ?lang=gu or ?lang=en overrides the guest's / invitation's language.
+  const [params] = useSearchParams();
+  const forced = params.get('lang');
+  const lang: Lang | undefined = forced === 'gu' || forced === 'en' ? forced : undefined;
   const [data, setData] = useState<PublicInvitation | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -34,12 +38,13 @@ export function InvitationPage() {
         slug,
         content: data.content,
         guest: data.guest,
+        lang,
         rsvp: data.rsvp,
         wishes: data.wishes,
         rsvpClosed: data.rsvpClosed,
         actions: liveActions(slug, data.guest?.code),
       },
-    [data, slug],
+    [data, slug, lang],
   );
 
   if (error) {

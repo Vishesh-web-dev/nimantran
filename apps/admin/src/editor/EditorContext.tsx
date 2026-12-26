@@ -13,7 +13,10 @@ import {
   PREVIEW_CONTENT,
   PREVIEW_READY,
   isPreviewMessage,
+  mergeTranslations,
+  missingTranslations,
   type InvitationContent,
+  type Lang,
   type InvitationDetail,
   type SectionKey,
 } from '@nimantran/shared';
@@ -49,6 +52,12 @@ interface EditorContextValue {
   publishing: boolean;
   /** Which section of the page the preview should show for the current tab. */
   setPreviewSection: (s: SectionKey | null) => void;
+  /** Language the preview shows (null = the general link's language). */
+  previewLang: Lang | null;
+  setPreviewLang: (lang: Lang | null) => void;
+  /** Translates every line that has no Gujarati yet. Resolves with how many were added. */
+  translateMissing: () => Promise<number>;
+  translating: boolean;
   openFullPreview: () => void;
   reload: () => void;
 }
@@ -98,6 +107,9 @@ export function EditorProvider({
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [previewLang, setPreviewLangState] = useState<Lang | null>(null);
+  const previewLangRef = useRef<Lang | null>(null);
+  const [translating, setTranslating] = useState(false);
 
   const id = detail.id;
   const draftRef = useRef(draft);
@@ -174,9 +186,44 @@ export function EditorProvider({
     [qc],
   );
 
+  const translateMissing = useCallback(async (): Promise<number> => {
+    const todo = missingTranslations(draftRef.current);
+    if (!todo.length) return 0;
+    setTranslating(true);
+    try {
+      const { texts } = await api.translate(todo);
+      const auto = Object.fromEntries(todo.map((t, i) => [t, texts[i] ?? '']).filter(([, v]) => v));
+      // Merge into whatever the draft is now (the couple may have typed meanwhile).
+      update((d) => ({ ...d, i18n: { ...d.i18n, gu: mergeTranslations(d, auto) } }));
+      return Object.keys(auto).length;
+    } finally {
+      setTranslating(false);
+    }
+  }, [update]);
+
+  /** Gujarati is in use when the general link is Gujarati, lines were translated before, or a guest reads Gujarati. */
+  const gujaratiInUse = useCallback(async () => {
+    const d = draftRef.current;
+    if (d.i18n.defaultLang === 'gu' || Object.keys(d.i18n.gu).length > 0) return true;
+    try {
+      const guests = await qc.fetchQuery({ queryKey: ['guests', id], queryFn: () => api.listGuests(id), staleTime: 30_000 });
+      return guests.some((g) => g.lang === 'gu');
+    } catch {
+      return false;
+    }
+  }, [id, qc]);
+
   const publish = useCallback(async () => {
     setPublishing(true);
     try {
+      // Guests reading Gujarati must never meet a line that was never translated.
+      if (missingTranslations(draftRef.current).length && (await gujaratiInUse())) {
+        try {
+          await translateMissing();
+        } catch {
+          // Publish anyway: untranslated lines fall back to English. The Language tab shows what is left.
+        }
+      }
       const ok = await save();
       if (!ok) return null;
       const res = await api.publish(id);
@@ -188,7 +235,7 @@ export function EditorProvider({
     } finally {
       setPublishing(false);
     }
-  }, [id, qc, save]);
+  }, [id, qc, save, gujaratiInUse, translateMissing]);
 
   // Save on the way out and warn before the tab closes with unsaved work.
   useEffect(() => {
@@ -212,7 +259,7 @@ export function EditorProvider({
   const post = useCallback((w: Window, scrollTo: SectionKey | null) => {
     try {
       w.postMessage(
-        { type: PREVIEW_CONTENT, content: draftRef.current, guest: null, skipIntro: true, scrollTo },
+        { type: PREVIEW_CONTENT, content: draftRef.current, guest: null, skipIntro: true, scrollTo, lang: previewLangRef.current ?? undefined },
         SITE_ORIGIN,
       );
     } catch {
@@ -261,6 +308,16 @@ export function EditorProvider({
     [broadcast],
   );
 
+  const setPreviewLang = useCallback(
+    (lang: Lang | null) => {
+      if (previewLangRef.current === lang) return;
+      previewLangRef.current = lang;
+      setPreviewLangState(lang);
+      broadcast(null);
+    },
+    [broadcast],
+  );
+
   const openFullPreview = useCallback(() => {
     const w = window.open(`${SITE_URL}/preview`, 'nimantran-preview');
     if (w) targets.current.add(w);
@@ -279,10 +336,14 @@ export function EditorProvider({
       applyDetail,
       publishing,
       setPreviewSection,
+      previewLang,
+      setPreviewLang,
+      translateMissing,
+      translating,
       openFullPreview,
       reload: onReload,
     }),
-    [meta, draft, status, saveError, update, retrySave, save, publish, applyDetail, publishing, setPreviewSection, openFullPreview, onReload],
+    [meta, draft, status, saveError, update, retrySave, save, publish, applyDetail, publishing, setPreviewSection, previewLang, setPreviewLang, translateMissing, translating, openFullPreview, onReload],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -35,7 +35,7 @@ const STARS = [
 ];
 
 export function NoorIntro({ onBegin, onReveal, onDone }: IntroProps) {
-  const { content, guest, names, joiner } = useExperience();
+  const { t, content, guest, names, joiner } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const grid = useMemo(() => gridFor(window.innerWidth, window.innerHeight), []);
@@ -100,7 +100,7 @@ export function NoorIntro({ onBegin, onReveal, onDone }: IntroProps) {
   const title = general ? content.title : `${names[0]} ${joiner} ${names[1]}`;
 
   return (
-    <div className="intro nr-intro" ref={root} role="dialog" aria-label="Invitation cover">
+    <div className="intro nr-intro" ref={root} role="dialog" aria-label={t('Invitation cover')}>
       <NoorDefs />
       <div className="nr-scene" aria-hidden>
         <div className="nr-sky" />
@@ -139,11 +139,11 @@ export function NoorIntro({ onBegin, onReveal, onDone }: IntroProps) {
         </svg>
         <div className="nr-cart-copy">
           <Crescent className="nr-cart-mark" />
-          <p className="nr-dear">{guest ? `Dear ${guest.name},` : 'You are invited'}</p>
-          <p className="nr-intro-sub">{general ? 'to celebrate' : 'to the wedding of'}</p>
+          <p className="nr-dear">{guest ? t('Dear {name},', { name: guest.name }) : t('You are invited')}</p>
+          <p className="nr-intro-sub">{general ? t('to celebrate') : t('to the wedding of')}</p>
           <h1 className="nr-intro-names">{title}</h1>
           <button type="button" className="nr-open intro-tap" onClick={open}>
-            Step inside
+            {t('Step inside')}
           </button>
         </div>
       </div>

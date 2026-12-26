@@ -31,7 +31,7 @@ const CLOUD_B = cloud(480, 21);
 const CLOUD_C = cloud(620, 3);
 
 export function ChandniIntro({ onBegin, onReveal, onDone }: IntroProps) {
-  const { content, guest, names, joiner } = useExperience();
+  const { t, content, guest, names, joiner } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -132,7 +132,7 @@ export function ChandniIntro({ onBegin, onReveal, onDone }: IntroProps) {
   const title = general ? content.title : `${names[0]} ${joiner} ${names[1]}`;
 
   return (
-    <div className="intro cn-intro" ref={root} role="dialog" aria-label="Invitation cover">
+    <div className="intro cn-intro" ref={root} role="dialog" aria-label={t('Invitation cover')}>
       <div className="cn-i-sky" />
       <div className="cn-i-layer cn-i-stars" aria-hidden>
         {stars.map((s, i) => (
@@ -165,16 +165,16 @@ export function ChandniIntro({ onBegin, onReveal, onDone }: IntroProps) {
         ))}
       </div>
       <div className="cn-i-copy">
-        <p className="cn-i-dear">{guest ? `Dear ${guest.name},` : 'You are invited'}</p>
+        <p className="cn-i-dear">{guest ? t('Dear {name},', { name: guest.name }) : t('You are invited')}</p>
         <p className="cn-i-couple">{title}</p>
-        <p className="cn-i-sub">{general ? 'invites you to a night under the stars' : 'invite you to a night under the stars'}</p>
+        <p className="cn-i-sub">{general ? t('invites you to a night under the stars') : t('invite you to a night under the stars')}</p>
       </div>
       <div className="cn-i-main" aria-hidden>
         <Lantern />
       </div>
       <button type="button" className="cn-open intro-tap" onClick={open}>
         <span className="cn-open-ring" aria-hidden />
-        Light a lantern
+        {t('Light a lantern')}
       </button>
       <div className="cn-i-names">
         <div className="cn-i-const">
